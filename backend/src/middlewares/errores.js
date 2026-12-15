@@ -24,7 +24,7 @@ export function manejarErrores(err, req, res, next) {
     return res.status(400).json({ error: 'El cuerpo del pedido no es un JSON válido.' });
   }
   if (err.type === 'entity.too.large') {
-    return res.status(413).json({ error: 'Los datos enviados son demasiado grandes (máximo 1 MB).' });
+    return res.status(413).json({ error: 'Los datos enviados son demasiado grandes (máximo 1 MB, o 10 MB para una lista de precios).' });
   }
   // Cualquier otro error es inesperado: el detalle queda en la consola del servidor,
   // pero al usuario solo le llega un mensaje genérico (sin datos internos).

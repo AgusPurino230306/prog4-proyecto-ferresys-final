@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import productosRouter from './routes/productos.routes.js';
+import importacionesRouter from './routes/importaciones.routes.js';
 import { registrarPedido } from './middlewares/registro.js';
 import { rutaNoEncontrada } from './middlewares/noEncontrada.js';
 import { manejarErrores } from './middlewares/errores.js';
@@ -18,6 +19,7 @@ app.get('/api/salud', (req, res) => {
   res.json({ estado: 'ok' });
 });
 app.use('/api/productos', productosRouter);
+app.use('/api/importaciones', importacionesRouter);
 
 // ---- Siempre al final: ruta inexistente y errores ----
 app.use(rutaNoEncontrada);

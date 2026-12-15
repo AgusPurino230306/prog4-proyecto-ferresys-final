@@ -1,34 +1,17 @@
-import { readFile, writeFile, rename } from 'node:fs/promises';
+import { archivo, enFila } from './archivoJson.js';
 
-// Único lugar que lee y escribe el archivo de datos (productos.json).
-// Los controladores no tocan el archivo: usan estas dos funciones.
-const ARCHIVO = new URL('./productos.json', import.meta.url);
-const TEMPORAL = new URL('./productos.json.tmp', import.meta.url);
+// Único lugar que lee y escribe productos.json. Los controladores usan estas dos funciones.
+export const productosJson = archivo('productos.json');
 
-export async function leerProductos() {
-  const texto = await readFile(ARCHIVO, 'utf8');
-  return JSON.parse(texto);
-}
-
-async function guardarProductos(productos) {
-  // Primero se escribe un archivo temporal y después se renombra: si el servidor se corta
-  // a mitad de la escritura, productos.json nunca queda escrito por la mitad.
-  await writeFile(TEMPORAL, JSON.stringify(productos, null, 2) + '\n', 'utf8');
-  await rename(TEMPORAL, ARCHIVO);
-}
+export const leerProductos = () => productosJson.leer();
 
 // Lee la lista, le aplica "cambio" y guarda el resultado. Devuelve lo que devuelva "cambio".
 // Si "cambio" lanza un error (por ejemplo, 404), no se guarda nada.
-// Los cambios se ejecutan de a uno, en fila: así dos pedidos que llegan juntos
-// (dos ventas al mismo tiempo) no se pisan al escribir el archivo.
-let fila = Promise.resolve();
 export function modificarProductos(cambio) {
-  const tarea = fila.then(async () => {
-    const productos = await leerProductos();
+  return enFila(async () => {
+    const productos = await productosJson.leer();
     const resultado = await cambio(productos);
-    await guardarProductos(productos);
+    await productosJson.guardar(productos);
     return resultado;
   });
-  fila = tarea.catch(() => {}); // si una tarea falla, la fila sigue funcionando para las siguientes
-  return tarea;
 }
