@@ -9,7 +9,7 @@ import { pesos } from '../utils/formato.js'
 
 const COLOR = { pagada: 'ok', pendiente: 'warn', anulada: 'bad' }
 
-export default function Facturacion({ facturas, alNuevo }) {
+export default function Facturacion({ facturas }) {
   const [busqueda, setBusqueda] = useState('')
   const [estado, setEstado] = useState('Todas')
   const suma = (e) => pesos(facturas.filter((f) => f.estado === e).reduce((s, f) => s + f.total, 0))
@@ -25,7 +25,7 @@ export default function Facturacion({ facturas, alNuevo }) {
   ]
   return (
     <>
-      <EncabezadoPagina titulo="Facturación" subtitulo={facturas.length + ' comprobantes · agosto 2026'} boton="+ Nueva factura" alClick={alNuevo} />
+      <EncabezadoPagina titulo="Facturación" subtitulo={facturas.length + ' comprobantes · agosto 2026 · solo consulta'} />
       <section className="grid-kpi" aria-label="Totales">
         <TarjetaKpi icono="cierre" titulo="Cobrado" valor={suma('pagada')} color="teal" detalle="Facturas pagadas" />
         <TarjetaKpi icono="facturacion" titulo="Pendiente" valor={suma('pendiente')} color="orange" detalle="Facturas por cobrar" />

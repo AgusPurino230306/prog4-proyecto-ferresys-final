@@ -7,7 +7,7 @@ import { pesos } from '../utils/formato.js'
 
 const COLOR = { pendiente: 'warn', aprobado: 'ok', rechazado: 'bad' }
 
-export default function Presupuestos({ presupuestos, alNuevo }) {
+export default function Presupuestos({ presupuestos }) {
   const aprobados = presupuestos.filter((p) => p.estado === 'aprobado')
   const enEspera = presupuestos.filter((p) => p.estado === 'pendiente')
   const total = (lista) => pesos(lista.reduce((s, p) => s + p.total, 0))
@@ -21,7 +21,7 @@ export default function Presupuestos({ presupuestos, alNuevo }) {
   ]
   return (
     <>
-      <EncabezadoPagina titulo="Presupuestos" subtitulo={presupuestos.length + ' presupuestos · agosto 2026'} boton="+ Nuevo presupuesto" alClick={alNuevo} />
+      <EncabezadoPagina titulo="Presupuestos" subtitulo={presupuestos.length + ' presupuestos · agosto 2026 · solo consulta'} />
       <section className="grid-kpi" aria-label="Totales">
         <TarjetaKpi icono="presupuestos" titulo="Aprobados" valor={total(aprobados)} color="teal" detalle={aprobados.length + ' presupuestos'} />
         <TarjetaKpi icono="facturacion" titulo="En espera" valor={total(enEspera)} color="orange" detalle={enEspera.length + ' presupuestos'} />

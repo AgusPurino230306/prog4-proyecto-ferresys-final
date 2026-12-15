@@ -6,7 +6,7 @@ import { pesos } from '../utils/formato.js'
 
 const TURNO = { Mañana: 'ok', Tarde: 'warn', Noche: 'pur' }
 
-export default function Empleados({ empleados, alNuevo }) {
+export default function Empleados({ empleados }) {
   const activos = empleados.filter((e) => e.activo)
   const columnas = [
     { titulo: 'Empleado', orden: (e) => e.nombre, ver: (e) => (
@@ -22,7 +22,7 @@ export default function Empleados({ empleados, alNuevo }) {
   ]
   return (
     <>
-      <EncabezadoPagina titulo="Empleados" subtitulo={activos.length + ' activos · ' + (empleados.length - activos.length) + ' inactivos'} boton="+ Nuevo empleado" alClick={alNuevo} />
+      <EncabezadoPagina titulo="Empleados" subtitulo={activos.length + ' activos · ' + (empleados.length - activos.length) + ' inactivos · solo consulta'} />
       <section aria-label="Listado de empleados"><TablaDatos columnas={columnas} filas={empleados} clave={(e) => e.nombre} /></section>
       <section className="card" aria-labelledby="t-nom">
         <h2 id="t-nom">Resumen de nómina</h2>

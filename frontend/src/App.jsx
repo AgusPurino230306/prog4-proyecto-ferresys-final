@@ -42,16 +42,24 @@ const PANTALLAS = [
   { id: 'empleados', icono: 'empleados', texto: 'Empleados', grupo: 'Administración' },
 ]
 
+// La pantalla actual va en la dirección (#/inventario, #/editar/HEM-001): así funcionan el botón
+// "atrás" del navegador y del celular, recargar la página y guardar el enlace a una pantalla.
+function leerDireccion() {
+  const [, id, codigo] = window.location.hash.split('/')
+  const existe = PANTALLAS.some((p) => p.id === id)
+  return { pantalla: existe ? id : 'inicio', editando: id === 'editar' && codigo ? decodeURIComponent(codigo) : null }
+}
+
 export default function App() {
   // ---- Estado de la interfaz ----
-  const [pantalla, setPantalla] = useState('inicio')
+  const [direccion, setDireccion] = useState(leerDireccion)
+  const { pantalla, editando } = direccion
   const [agregarInicial, setAgregarInicial] = useState(null)   // código elegido en el Inicio para abrir el punto de venta con él
   const [menuAbierto, setMenuAbierto] = useState(false)
   const [tema, setTema] = useAlmacenado('tema', 'light')
   const [aviso, setAviso] = useState('')
   const temporizador = useRef(null)
 
-  const [editando, setEditando] = useState(null)   // código del producto que se está editando
 
   // ---- Productos: vienen de la API propia (backend/) y cada cambio se guarda en el servidor ----
   const apiProductos = useProductos()
@@ -60,6 +68,7 @@ export default function App() {
   // ---- Estado del negocio que todavía se guarda en el navegador ----
   const [ventas, setVentas] = useAlmacenado('ferresys_ventas', [])
   const [movimientos, setMovimientos] = useAlmacenado('ferresys_fiados', [])   // fiados y pagos hechos desde el punto de venta
+  const [cierresPropios, setCierresPropios] = useAlmacenado('ferresys_cierres', [])           // cierres de caja hechos en esta computadora
   const [preciosPrevios, setPreciosPrevios] = useAlmacenado('ferresys_precios_prev', null)   // { codigo: precio } antes del último aumento
 
   // ---- Datos de ejemplo de solo lectura (public/data) ----
@@ -76,8 +85,14 @@ export default function App() {
     setAviso(mensaje); clearTimeout(temporizador.current)
     temporizador.current = setTimeout(() => setAviso(''), 3500)
   }
-  const pronto = () => avisar('Esta acción se habilitará en la próxima versión del sistema.')
-  const ir = (id) => { setPantalla(id); setMenuAbierto(false) }
+  // Cambiar de pantalla = cambiar la dirección. El evento "hashchange" actualiza el estado
+  // (también cuando el usuario toca "atrás" o "adelante").
+  const ir = (id, codigo) => { window.location.hash = '/' + id + (codigo ? '/' + encodeURIComponent(codigo) : ''); setMenuAbierto(false) }
+  useEffect(() => {
+    const alCambiar = () => { setDireccion(leerDireccion()); setMenuAbierto(false); window.scrollTo(0, 0) }
+    window.addEventListener('hashchange', alCambiar)
+    return () => window.removeEventListener('hashchange', alCambiar)
+  }, [])
 
   // ---- Operaciones sobre productos (cada una es un pedido a la API) ----
   // Si la API responde con error, la función lanza ese error y la pantalla muestra su mensaje.
@@ -145,32 +160,39 @@ export default function App() {
   }
 
   const actual = PANTALLAS.find((p) => p.id === pantalla)
+  // El título de la pestaña dice en qué pantalla está (también lo leen los lectores de pantalla)
+  useEffect(() => { document.title = actual.texto + ' · FerreSys' }, [actual])
   const cargandoPanel = apiProductos.cargando || apiFacturas.cargando || apiFiados.cargando || apiCierres.cargando
   const errorPanel = apiProductos.error || apiFacturas.error || apiFiados.error || apiCierres.error
   const fiados = fiadosActuales(apiFiados.datos, movimientos)
+  const nuevoMovimiento = (m) => setMovimientos((lista) => [...lista, m])
+  // Cierres propios primero (más nuevos), después los de ejemplo
+  const cierres = [...cierresPropios].reverse().concat(apiCierres.datos)
+  const nombresEmpleados = apiEmpleados.datos.map((e) => e.nombre.split(' ')[0])
   const cambiarTema = () => setTema(tema === 'dark' ? 'light' : 'dark')
 
   // Renderizado condicional: solo se muestra la pantalla elegida
   const vistas = {
     inicio: <Cargable api={apiProductos}>{(prods) => <Inicio productos={prods} ventas={ventas} fiados={fiados} alIr={ir}
       alVender={(codigo) => { setAgregarInicial(codigo); ir('pos') }} />}</Cargable>,
-    panel: <Panel productos={productos} facturas={apiFacturas.datos} cierres={apiCierres.datos} fiados={fiados} ventas={ventas} cargando={cargandoPanel} error={errorPanel} />,
+    panel: <Panel productos={productos} facturas={apiFacturas.datos} cierres={cierres} fiados={fiados} ventas={ventas} cargando={cargandoPanel} error={errorPanel} />,
     pos: <Cargable api={apiProductos}>{(prods) => <PuntoDeVenta productos={prods} ventas={ventas} alVender={vender} avisar={avisar}
       agregarInicial={agregarInicial} alUsarInicial={() => setAgregarInicial(null)} />}</Cargable>,
     devoluciones: <Devoluciones ventas={ventas} alDevolver={devolver} alAnular={anular} avisar={avisar} />,
-    facturacion: <Cargable api={apiFacturas}>{(d) => <Facturacion facturas={d} alNuevo={pronto} />}</Cargable>,
-    presupuestos: <Cargable api={apiPresupuestos}>{(d) => <Presupuestos presupuestos={d} alNuevo={pronto} />}</Cargable>,
-    fiados: <Cargable api={apiFiados}>{(d) => <Fiados fiados={fiadosActuales(d, movimientos)} alNuevo={pronto} />}</Cargable>,
+    facturacion: <Cargable api={apiFacturas}>{(d) => <Facturacion facturas={d} />}</Cargable>,
+    presupuestos: <Cargable api={apiPresupuestos}>{(d) => <Presupuestos presupuestos={d} />}</Cargable>,
+    fiados: <Cargable api={apiFiados}>{(d) => <Fiados fiados={fiadosActuales(d, movimientos)} alMovimiento={nuevoMovimiento} avisar={avisar} />}</Cargable>,
     inventario: <Cargable api={apiProductos}>{(prods) => <Inventario productos={prods} alIrNuevo={() => ir('nuevo')}
-      alEditar={(codigo) => { setEditando(codigo); ir('editar') }} alEliminar={eliminar} alCambiarFoto={cambiarFoto} avisar={avisar} />}</Cargable>,
+      alEditar={(codigo) => ir('editar', codigo)} alEliminar={eliminar} alCambiarFoto={cambiarFoto} avisar={avisar} />}</Cargable>,
     alertas: <Cargable api={apiProductos}>{(prods) => <Alertas productos={prods} />}</Cargable>,
     aumento: <Cargable api={apiProductos}>{(prods) => <AumentoPrecios productos={prods} hayPrevio={Boolean(preciosPrevios)} alAplicar={aplicarAumento} alDeshacer={deshacerAumento} avisar={avisar} />}</Cargable>,
     listas: <ListasProveedores avisar={avisar} alCambiarProductos={apiProductos.recargar} />,
     nuevo: <Cargable api={apiProductos}>{(prods) => <NuevoProducto key="nuevo" productos={prods} alGuardar={guardarNuevo} />}</Cargable>,
     editar: <Cargable api={apiProductos}>{(prods) => <NuevoProducto key={editando} productos={prods} inicial={prods.find((p) => p.codigo === editando)}
       alGuardar={guardarEdicion} alVolver={() => ir('inventario')} />}</Cargable>,
-    cierre: <Cargable api={apiCierres}>{(d) => <Cierre cierres={d} ventas={ventas} alNuevo={pronto} />}</Cargable>,
-    empleados: <Cargable api={apiEmpleados}>{(d) => <Empleados empleados={d} alNuevo={pronto} />}</Cargable>,
+    cierre: <Cargable api={apiCierres}>{() => <Cierre cierres={cierres} ventas={ventas} empleados={nombresEmpleados}
+      alCerrar={(c) => setCierresPropios((lista) => [...lista, c])} avisar={avisar} />}</Cargable>,
+    empleados: <Cargable api={apiEmpleados}>{(d) => <Empleados empleados={d} />}</Cargable>,
   }
 
   return (

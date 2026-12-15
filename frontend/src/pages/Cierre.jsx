@@ -3,15 +3,33 @@ import EncabezadoPagina from '../components/EncabezadoPagina.jsx'
 import TablaDatos from '../components/TablaDatos.jsx'
 import Etiqueta from '../components/Etiqueta.jsx'
 import Filtros from '../components/Filtros.jsx'
-import { pesos } from '../utils/formato.js'
+import CampoFormulario from '../components/CampoFormulario.jsx'
+import { pesos, hoyISO } from '../utils/formato.js'
 import { resumenPorMedio, totalesDeCaja } from '../utils/cierre.js'
 
 const APERTURA = 20000
-const esperado = (c) => APERTURA + c.ventas - c.egresos
+// Lo que tendría que haber en el cajón: apertura + efectivo cobrado − gastos pagados con la caja.
+// (En los cierres de ejemplo no se guardó el efectivo aparte, así que se usa el total de ventas.)
+const esperado = (c) => APERTURA + (c.efectivo ?? c.ventas) - c.egresos
+const TURNOS = ['Mañana', 'Tarde']
+
+function validar(v, cierres) {
+  const e = {}
+  if (!v.empleado.trim()) e.empleado = 'Indicá quién cierra la caja.'
+  if (!v.turno) e.turno = 'Elegí el turno.'
+  else if (cierres.some((c) => c.fecha === hoyISO() && c.turno === v.turno)) e.turno = 'El turno ' + v.turno.toLowerCase() + ' de hoy ya está cerrado.'
+  if (v.egresos === '' || !(Number(v.egresos) >= 0)) e.egresos = 'Ingresá los gastos pagados con la caja (0 si no hubo).'
+  if (v.contado === '' || !(Number(v.contado) >= 0)) e.contado = 'Ingresá el efectivo que contaste en el cajón.'
+  return e
+}
 const conSigno = (n) => (n < 0 ? '-' : '') + pesos(Math.abs(n))
 
-export default function Cierre({ cierres, ventas, alNuevo }) {
+export default function Cierre({ cierres, ventas, empleados = [], alCerrar, avisar }) {
   const [periodo, setPeriodo] = useState('Hoy')
+  const [abierto, setAbierto] = useState(false)
+  const [valores, setValores] = useState({ empleado: '', turno: new Date().getHours() < 14 ? 'Mañana' : 'Tarde', egresos: '0', contado: '' })
+  const [errores, setErrores] = useState({})
+  const [foco, setFoco] = useState(null)
 
   // Cierre en vivo: se calcula con las ventas y devoluciones registradas
   const filas = resumenPorMedio(ventas, periodo)
@@ -29,10 +47,30 @@ export default function Cierre({ cierres, ventas, alNuevo }) {
     { titulo: 'Neto', num: true, ver: (f) => pesos(f.neto) },
   ]
 
-  // Historial de cierres anteriores (datos de ejemplo)
+  // Cierre del turno: se calcula con el efectivo de hoy y se compara con lo que se contó en el cajón
+  const efectivoHoy = resumenPorMedio(ventas, 'Hoy').find((f) => f.medio === 'Efectivo').neto
+  const nuevo = { fecha: hoyISO(), turno: valores.turno, empleado: valores.empleado.trim(), ventas: totalesDeCaja(resumenPorMedio(ventas, 'Hoy')).neta, efectivo: efectivoHoy, egresos: Number(valores.egresos) || 0 }
+  const difNueva = valores.contado === '' ? null : Number(valores.contado) - esperado(nuevo)
+  const cambiar = (e) => {
+    const v = { ...valores, [e.target.name]: e.target.value }
+    setValores(v)
+    if (errores[e.target.name]) setErrores({ ...errores, [e.target.name]: validar(v, cierres)[e.target.name] })
+  }
+  function cerrarCaja(e) {
+    e.preventDefault()
+    const encontrados = validar(valores, cierres)
+    setErrores(encontrados)
+    const primero = Object.keys(encontrados)[0]
+    if (primero) { setFoco({ campo: primero }); return }
+    alCerrar({ ...nuevo, contado: Number(valores.contado), dif: difNueva })
+    avisar(difNueva === 0 ? 'Caja cerrada: el efectivo coincide.' : `Caja cerrada con una diferencia de ${conSigno(difNueva)}.`)
+    setAbierto(false); setValores({ ...valores, contado: '', egresos: '0' })
+  }
+
+  // Historial de cierres (los hechos acá primero, después los de ejemplo)
   const u = cierres[0]
   const ultimo = [
-    ['Apertura', pesos(APERTURA), ''], ['Ventas', pesos(u.ventas), 'teal'], ['Egresos', pesos(u.egresos), 'red'],
+    ['Apertura', pesos(APERTURA), ''], [u.efectivo === undefined ? 'Ventas' : 'Efectivo cobrado', pesos(u.efectivo ?? u.ventas), 'teal'], ['Egresos', pesos(u.egresos), 'red'],
     ['Cierre esperado', pesos(esperado(u)), ''], ['Diferencia', conSigno(u.dif), u.dif < 0 ? 'orange' : 'teal'],
   ]
   const columnas = [
@@ -47,7 +85,32 @@ export default function Cierre({ cierres, ventas, alNuevo }) {
 
   return (
     <>
-      <EncabezadoPagina titulo="Cierre de Caja" subtitulo="Resumen de lo vendido, devuelto y cobrado" boton="+ Nuevo cierre" alClick={alNuevo} />
+      <EncabezadoPagina titulo="Cierre de Caja" subtitulo="Resumen de lo vendido, devuelto y cobrado" boton={abierto ? null : 'Cerrar la caja'}
+        alClick={() => { setAbierto(true); setFoco({ campo: 'empleado' }) }} />
+      {abierto && (
+        <section className="card" aria-labelledby="t-cerrar">
+          <h2 id="t-cerrar">Cerrar la caja de hoy</h2>
+          <p className="sub">Contá los billetes del cajón. El sistema calcula cuánto tendría que haber: apertura {pesos(APERTURA)} + efectivo cobrado hoy {pesos(efectivoHoy)} − gastos.</p>
+          <form onSubmit={cerrarCaja} noValidate>
+            <div className="grilla-campos">
+              {empleados.length
+                ? <CampoFormulario id="empleado" etiqueta="Quién cierra" tipo="select" opciones={empleados} valor={valores.empleado} error={errores.empleado} alCambiar={cambiar} foco={foco} />
+                : <CampoFormulario id="empleado" etiqueta="Quién cierra" valor={valores.empleado} error={errores.empleado} alCambiar={cambiar} foco={foco} />}
+              <CampoFormulario id="turno" etiqueta="Turno" tipo="select" opciones={TURNOS} valor={valores.turno} error={errores.turno} alCambiar={cambiar} foco={foco} />
+              <CampoFormulario id="egresos" etiqueta="Gastos pagados con la caja ($)" tipo="number" min="0" step="0.01" valor={valores.egresos} error={errores.egresos} alCambiar={cambiar} foco={foco} />
+              <CampoFormulario id="contado" etiqueta="Efectivo contado en el cajón ($)" tipo="number" min="0" step="0.01" valor={valores.contado} error={errores.contado} alCambiar={cambiar} foco={foco} />
+            </div>
+            <div className="grid-5">
+              <div className="mini"><small className="sub">Debería haber</small><strong>{pesos(esperado(nuevo))}</strong></div>
+              <div className="mini"><small className="sub">Diferencia</small><strong className={difNueva === null ? '' : difNueva < 0 ? 'orange' : 'teal'} aria-live="polite">{difNueva === null ? '—' : conSigno(difNueva)}</strong></div>
+            </div>
+            <div className="form-actions">
+              <button className="btn btn-primary" type="submit">Guardar cierre</button>
+              <button className="btn" type="button" onClick={() => { setAbierto(false); setErrores({}) }}>Cancelar</button>
+            </div>
+          </form>
+        </section>
+      )}
       <section className="card" aria-labelledby="t-vivo">
         <div className="fila-sp">
           <h2 id="t-vivo">Cierre en vivo</h2>
@@ -62,7 +125,7 @@ export default function Cierre({ cierres, ventas, alNuevo }) {
         <p className="sub">Las devoluciones restan el día en que se hacen. Las ventas anuladas no se cuentan. El fiado no entra en la caja porque se cobra después.</p>
       </section>
       <section className="card" aria-labelledby="t-ult">
-        <div className="fila-sp"><h2 id="t-ult">Último cierre guardado (datos de ejemplo)</h2><span className="sub num">{u.fecha} · Turno {u.turno}</span></div>
+        <div className="fila-sp"><h2 id="t-ult">Último cierre guardado</h2><span className="sub num">{u.fecha} · Turno {u.turno}</span></div>
         <div className="grid-5">
           {ultimo.map(([titulo, valor, color]) => (
             <div className="mini" key={titulo}><small className="sub">{titulo}</small><strong className={color}>{valor}</strong></div>
