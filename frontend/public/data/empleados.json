@@ -1,0 +1,52 @@
+[
+  {
+    "nombre": "Martina López",
+    "iniciales": "ML",
+    "tel": "11-4523-8811",
+    "rol": "Encargada",
+    "turno": "Mañana",
+    "ingreso": "2021-03-15",
+    "salario": 285000,
+    "activo": true
+  },
+  {
+    "nombre": "Carlos Rodríguez",
+    "iniciales": "CR",
+    "tel": "11-6677-9902",
+    "rol": "Cajero",
+    "turno": "Tarde",
+    "ingreso": "2022-07-01",
+    "salario": 220000,
+    "activo": true
+  },
+  {
+    "nombre": "Sofía Gómez",
+    "iniciales": "SG",
+    "tel": "11-2234-5566",
+    "rol": "Repositora",
+    "turno": "Mañana",
+    "ingreso": "2023-01-10",
+    "salario": 195000,
+    "activo": true
+  },
+  {
+    "nombre": "Diego Fernández",
+    "iniciales": "DF",
+    "tel": "11-8899-0011",
+    "rol": "Cajero",
+    "turno": "Noche",
+    "ingreso": "2022-11-20",
+    "salario": 220000,
+    "activo": false
+  },
+  {
+    "nombre": "Valeria Torres",
+    "iniciales": "VT",
+    "tel": "11-5544-3322",
+    "rol": "Supervisora",
+    "turno": "Tarde",
+    "ingreso": "2020-06-05",
+    "salario": 310000,
+    "activo": true
+  }
+]

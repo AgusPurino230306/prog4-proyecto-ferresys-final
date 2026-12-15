@@ -1,0 +1,13 @@
+/* Ajustes para React: el contenedor .app reemplaza al body como grilla principal */
+body{display:block}
+.app{display:grid;grid-template-columns:var(--side) 1fr;min-height:100vh;background:var(--bg);color:var(--text)}
+@media (max-width:800px){.app{grid-template-columns:1fr}}
+.menu-grupo{padding:.9rem 1rem .25rem;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+
+/* ---- Entrega 5.1: acciones sobre productos y errores de la API ---- */
+.acciones-fila{display:flex;gap:.4rem;flex-wrap:wrap}
+.btn-chico{padding:.35rem .7rem;font-size:.85rem;border-radius:9px}
+.btn-peligro{color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,var(--border))}
+.btn-peligro:hover{background:color-mix(in srgb,var(--red) 12%,var(--surface-2))}
+div.alerta p{margin:0;display:flex;gap:.4rem;align-items:center}
+div.alerta .btn{margin-top:.7rem}

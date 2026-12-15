@@ -1,0 +1,42 @@
+[
+  {
+    "numero": "PRES-0089",
+    "cliente": "Constructora Andes",
+    "fecha": "2026-08-19",
+    "vence": "2026-08-26",
+    "total": 95000,
+    "estado": "pendiente"
+  },
+  {
+    "numero": "PRES-0088",
+    "cliente": "Hotel Las Palmas",
+    "fecha": "2026-08-17",
+    "vence": "2026-08-24",
+    "total": 432000,
+    "estado": "aprobado"
+  },
+  {
+    "numero": "PRES-0087",
+    "cliente": "Colegio San Martín",
+    "fecha": "2026-08-15",
+    "vence": "2026-08-22",
+    "total": 188000,
+    "estado": "rechazado"
+  },
+  {
+    "numero": "PRES-0086",
+    "cliente": "Municipalidad Local",
+    "fecha": "2026-08-12",
+    "vence": "2026-08-19",
+    "total": 760000,
+    "estado": "aprobado"
+  },
+  {
+    "numero": "PRES-0085",
+    "cliente": "Club Deportivo Norte",
+    "fecha": "2026-08-10",
+    "vence": "2026-08-17",
+    "total": 55000,
+    "estado": "pendiente"
+  }
+]

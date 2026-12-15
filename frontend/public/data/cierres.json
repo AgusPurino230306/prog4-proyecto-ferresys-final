@@ -1,0 +1,42 @@
+[
+  {
+    "fecha": "2026-08-19",
+    "turno": "Mañana",
+    "empleado": "Martina",
+    "ventas": 184300,
+    "egresos": 15000,
+    "dif": 0
+  },
+  {
+    "fecha": "2026-08-18",
+    "turno": "Tarde",
+    "empleado": "Carlos",
+    "ventas": 97200,
+    "egresos": 8500,
+    "dif": 0
+  },
+  {
+    "fecha": "2026-08-18",
+    "turno": "Mañana",
+    "empleado": "Martina",
+    "ventas": 142800,
+    "egresos": 12000,
+    "dif": -400
+  },
+  {
+    "fecha": "2026-08-17",
+    "turno": "Tarde",
+    "empleado": "Carlos",
+    "ventas": 88500,
+    "egresos": 6200,
+    "dif": 0
+  },
+  {
+    "fecha": "2026-08-17",
+    "turno": "Mañana",
+    "empleado": "Martina",
+    "ventas": 119600,
+    "egresos": 9800,
+    "dif": 0
+  }
+]

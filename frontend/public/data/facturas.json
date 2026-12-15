@@ -1,0 +1,58 @@
+[
+  {
+    "numero": "0001-00001245",
+    "cliente": "Constructora Del Valle",
+    "items": 12,
+    "fecha": "2026-08-19",
+    "total": 184500,
+    "estado": "pagada"
+  },
+  {
+    "numero": "0001-00001244",
+    "cliente": "Carpintería Rivas",
+    "items": 8,
+    "fecha": "2026-08-18",
+    "total": 67300,
+    "estado": "pagada"
+  },
+  {
+    "numero": "0001-00001243",
+    "cliente": "Electricidad Gómez",
+    "items": 5,
+    "fecha": "2026-08-18",
+    "total": 29800,
+    "estado": "pendiente"
+  },
+  {
+    "numero": "0001-00001242",
+    "cliente": "Corralón San José",
+    "items": 15,
+    "fecha": "2026-08-17",
+    "total": 112000,
+    "estado": "pagada"
+  },
+  {
+    "numero": "0001-00001241",
+    "cliente": "Pinturería Color",
+    "items": 3,
+    "fecha": "2026-08-16",
+    "total": 8900,
+    "estado": "pagada"
+  },
+  {
+    "numero": "0001-00001240",
+    "cliente": "Constructora Sur",
+    "items": 9,
+    "fecha": "2026-08-15",
+    "total": 44200,
+    "estado": "pendiente"
+  },
+  {
+    "numero": "0001-00001239",
+    "cliente": "Obra Av. Mitre",
+    "items": 20,
+    "fecha": "2026-08-14",
+    "total": 215600,
+    "estado": "anulada"
+  }
+]

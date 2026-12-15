@@ -1,0 +1,42 @@
+[
+  {
+    "cliente": "Ana Beatriz Sosa",
+    "tel": "11-2233-4455",
+    "deuda": 12500,
+    "compra": "2026-08-18",
+    "cuotas": 3,
+    "nota": "Paga los viernes"
+  },
+  {
+    "cliente": "Ramón Castillo",
+    "tel": "11-6677-8899",
+    "deuda": 7200,
+    "compra": "2026-08-15",
+    "cuotas": 1,
+    "nota": "Cuenta corriente activa"
+  },
+  {
+    "cliente": "Gloria Méndez",
+    "tel": "11-9988-7766",
+    "deuda": 31000,
+    "compra": "2026-08-10",
+    "cuotas": 5,
+    "nota": "Adeuda desde julio"
+  },
+  {
+    "cliente": "Héctor Paredes",
+    "tel": "11-1122-3344",
+    "deuda": 4800,
+    "compra": "2026-08-19",
+    "cuotas": 2,
+    "nota": ""
+  },
+  {
+    "cliente": "Marta Villalba",
+    "tel": "11-4455-6677",
+    "deuda": 18200,
+    "compra": "2026-08-12",
+    "cuotas": 4,
+    "nota": "Llamar para recordar"
+  }
+]
