@@ -18,16 +18,13 @@ const columnas = (alFoto, alEditar, alBorrar) => [
   { titulo: 'Producto', orden: (p) => p.nombre, ver: (p) => (
     <div className="persona">
       <button type="button" className="thumb-boton" aria-label={'Cambiar la foto de ' + p.nombre} onClick={() => alFoto(p)}><ImagenProducto producto={p} clase="thumb" /></button>
-      <strong>{p.nombre}</strong>
+      <div><strong>{p.nombre}</strong><small className="sub producto-extra">{[p.marca, p.proveedor].filter(Boolean).join(' · ')}</small></div>
     </div>) },
-  { titulo: 'Marca', orden: (p) => p.marca ?? '', ver: (p) => p.marca ?? '—' },
-  { titulo: 'Proveedor', orden: (p) => p.proveedor ?? '', ver: (p) => <Etiqueta tipo="">{p.proveedor ?? '—'}</Etiqueta> },
   { titulo: 'Categoría', orden: (p) => p.categoria, ver: (p) => p.categoria },
   { titulo: 'Stock', num: true, orden: (p) => p.stock, ver: (p) => (
     <Etiqueta tipo={stockTipo(p)}>{p.stock < p.minimo && <Icono nombre="alertas" tam={14} />}{p.stock}</Etiqueta>) },
   { titulo: 'Costo', num: true, orden: (p) => p.costo, ver: (p) => pesos(p.costo) },
   { titulo: 'Precio', num: true, orden: (p) => p.precio, ver: (p) => pesos(p.precio) },
-  { titulo: 'Actualizado', num: true, orden: (p) => p.actualizado ?? '', ver: (p) => p.actualizado ?? '—' },
   { titulo: 'Acciones', ver: (p) => (
     <div className="acciones-fila">
       <button className="btn btn-chico" type="button" onClick={() => alEditar(p.codigo)} aria-label={'Editar ' + p.nombre}>Editar</button>
