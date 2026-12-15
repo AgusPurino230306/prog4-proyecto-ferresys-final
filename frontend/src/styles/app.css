@@ -4,10 +4,122 @@ body{display:block}
 @media (max-width:800px){.app{grid-template-columns:1fr}}
 .menu-grupo{padding:.9rem 1rem .25rem;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 
+/* ---- Login ---- */
+.login-pagina{min-height:100vh;display:grid;place-items:center;padding:1rem;background:var(--bg);color:var(--text)}
+.login{width:100%;display:grid;place-items:center}
+.login-caja{display:flex;flex-direction:column;gap:1rem;width:100%;max-width:380px;padding:1.75rem}
+.login-caja h1{margin:0;font-size:1.4rem}
+.topbar .btn{white-space:nowrap}
+
+/* =====================  Rediseño: sidebar oscuro + tarjetas suaves  ===================== */
+/* Colores de los gráficos (paleta categórica validada: contraste, daltonismo y orden fijo) */
+:root{--serie-1:#3987e5;--serie-2:#d95926;--serie-3:#199e70;--serie-4:#c98500;--serie-5:#d55181}
+[data-theme="light"]{--serie-1:#2a78d6;--serie-2:#eb6834;--serie-3:#1baf7a;--serie-4:#eda100;--serie-5:#e87ba4}
+
+/* Barra lateral: siempre oscura, también con el tema claro */
+.sidebar{background:#10131a;border-right:0;color:#e7eaf0}
+.sidebar .brand strong{color:#fff}.sidebar .brand small{color:#8b93a7}
+.sidebar .menu a{color:#aab2c5}
+.sidebar .menu a:hover{background:#1b2030;color:#fff}
+.sidebar .menu a[aria-current="page"]{background:#14b8a6;color:#04201c}
+.sidebar .menu-grupo{color:#6f7890}
+.sidebar .badge{background:#ef4444;color:#fff}
+.sidebar-usuario{margin-top:auto;display:flex;flex-direction:column;gap:.5rem;padding-top:1rem;border-top:1px solid #232838}
+.usuario-datos{display:flex;align-items:center;gap:.75rem;background:none;border:0;color:#fff;font:inherit;text-align:left;padding:.4rem;border-radius:12px;cursor:pointer}
+.usuario-datos:hover{background:#1b2030}
+.usuario-datos strong{display:block;line-height:1.2}.usuario-datos small{color:#8b93a7}
+.avatar-sb{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#14b8a6;color:#04201c;font-weight:700;flex:none}
+.btn-salir{background:#1b2030;color:#cfd5e3;border:1px solid #2a3042;border-radius:12px;padding:.55rem;font:inherit;cursor:pointer}
+.btn-salir:hover{background:#252b3d;color:#fff}
+
+/* Barra superior más liviana */
+.topbar{background:transparent;border-bottom:0;padding:1.25rem 1.5rem 0}
+.topbar .btn{border-radius:99px;background:var(--surface);padding:.5rem 1rem}
+.topbar .fecha{display:none}
+
+/* Tarjetas */
+.card{border-radius:18px;padding:1.5rem;box-shadow:0 1px 2px rgba(16,24,40,.04),0 6px 18px rgba(16,24,40,.05);border-color:transparent}
+[data-theme="dark"] .card{border-color:var(--border);box-shadow:none}
+.card h2{font-size:1.05rem;margin-bottom:.15rem}
+.card > .sub{font-size:.85rem;margin-bottom:1rem}
+.kpi{flex-direction:row-reverse;justify-content:space-between;align-items:flex-start}
+.kpi strong{font-size:1.65rem}
+.kpi-icono{width:44px;height:44px;border-radius:12px}.kpi-icono .icono{width:22px;height:22px}
+.kpi .sub{font-size:.8rem}
+th{text-transform:uppercase;letter-spacing:.04em;font-size:.72rem}
+.table-wrap{border-color:transparent;box-shadow:0 1px 2px rgba(16,24,40,.04),0 6px 18px rgba(16,24,40,.05);border-radius:18px}
+[data-theme="dark"] .table-wrap{border-color:var(--border);box-shadow:none}
+
+/* Panel: gráficos */
+.grid-graficos{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:1rem}
+
+.area-wrap{position:relative}
+.area-wrap svg{width:100%;height:auto;display:block;overflow:visible}
+.eje-linea{stroke:var(--border);stroke-width:1}
+.eje-texto{fill:var(--muted);font-size:11px;font-family:var(--font)}
+.guia{stroke:var(--muted);stroke-width:1;stroke-dasharray:3 3}
+.tooltip{position:absolute;top:0;transform:translate(-50%,-6px);background:var(--text);color:var(--bg);padding:.35rem .7rem;border-radius:10px;font-size:.85rem;pointer-events:none;white-space:nowrap;display:flex;flex-direction:column;align-items:center;line-height:1.3}
+.tooltip small{opacity:.75}
+.solo-lectores{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.dona{display:flex;flex-direction:column;gap:1.25rem;align-items:center}
+.dona-grafico{position:relative;width:min(220px,100%)}
+.dona-grafico svg{width:100%;display:block}
+.dona-porcion{transition:stroke-width .15s;cursor:pointer;outline:none}
+.dona-porcion.activa,.dona-porcion:focus-visible{stroke-width:32}
+.dona-centro{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;padding:0 22%}
+.dona-centro small{color:var(--muted);font-size:.75rem;line-height:1.2}
+.dona-centro strong{font-family:var(--mono);font-size:1rem}
+.leyenda{list-style:none;padding:0;width:100%;display:flex;flex-direction:column;gap:.15rem}
+.leyenda li{display:grid;grid-template-columns:auto 1fr auto 3.2rem;gap:.6rem;align-items:center;padding:.35rem .5rem;border-radius:10px;font-size:.88rem}
+.leyenda li.activa{background:var(--surface-2)}
+.leyenda .punto{width:10px;height:10px;border-radius:3px}
+.leyenda-nombre{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lista-barras li{display:flex;flex-direction:column;gap:.45rem;background:none;padding:.35rem 0}
+.fila-barra{display:flex;justify-content:space-between;gap:1rem;font-size:.92rem}
+.lista-barras .barra{height:7px}
+@media (max-width:800px){.topbar{padding:1rem 1rem 0}.topbar .btn:not(#menuBtn){padding:.45rem .8rem}}
+.sidebar .menu a{padding:.6rem 1rem}
+.sidebar-usuario{position:sticky;bottom:0;background:#10131a}
+.kpi .sub{line-height:1.3;display:block}
+.fila-barra .num{white-space:nowrap}
+@media (max-width:600px){.eje-texto{font-size:19px}}
+
+/* ---- Panel: las tarjetas siempre entran en el ancho de la página ---- */
+.grid-kpi{grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kpi{gap:.5rem}
+.kpi > div{min-width:0}
+.kpi h2{overflow-wrap:anywhere}
+@media (max-width:1280px){
+  :root{--side:224px}
+  .kpi{padding:1.1rem}
+  .kpi strong{font-size:1.35rem}
+  .kpi-icono{width:36px;height:36px}.kpi-icono .icono{width:18px;height:18px}
+}
+@media (max-width:900px){
+  .grid-kpi{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid-graficos,.grid-2{grid-template-columns:1fr}
+}
+.solo-lectores{min-width:0}
+@media (max-width:560px){.grid-kpi{grid-template-columns:1fr}}
+.kpi strong{white-space:nowrap}
+.sidebar{overflow:hidden}
+.sidebar nav{flex:1;min-height:0;overflow-y:auto}
+.sidebar-usuario{margin-top:0;position:static}
+@media (max-width:1280px){
+  .sidebar .menu a{padding:.55rem .75rem;font-size:.92rem}
+  .sidebar .menu a .nav-txt{display:flex;align-items:center;gap:.4rem;min-width:0}
+}
+@media (max-width:1180px){.kpi-icono{display:none}}
+@media (max-width:1180px){.kpi{flex-direction:row}}
+.sidebar .menu a .nav-txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:1280px){.sidebar .menu a{font-size:.9rem;padding:.55rem .65rem}}
 /* ---- Entrega 5.1: acciones sobre productos y errores de la API ---- */
 .acciones-fila{display:flex;gap:.4rem;flex-wrap:wrap}
-.btn-chico{padding:.35rem .7rem;font-size:.85rem;border-radius:9px}
-.btn-peligro{color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,var(--border))}
-.btn-peligro:hover{background:color-mix(in srgb,var(--red) 12%,var(--surface-2))}
+.btn.btn-peligro{color:var(--red);border-color:color-mix(in srgb,var(--red) 45%,var(--border))}
+.btn.btn-peligro:hover{background:color-mix(in srgb,var(--red) 12%,var(--surface-2))}
 div.alerta p{margin:0;display:flex;gap:.4rem;align-items:center}
 div.alerta .btn{margin-top:.7rem}
+.producto-extra{display:block;font-size:.8rem;margin-top:.15rem}
+/* Los cuadros de diálogo (confirmar, ticket) se centran en la pantalla: el reset general les quitaba el margin automático */
+dialog{margin:auto}
