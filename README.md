@@ -34,6 +34,29 @@ Para que no se vea como cualquier sistema de inventario, la interfaz toma la ide
 - Sin barra lateral: una barra superior con la pantalla actual y un **menú a pantalla completa**, cómodo en el celular.
 - Modo claro (por defecto, porque el mostrador tiene mucha luz) y modo oscuro.
 
+### Cambios respecto del prototipo de Figma
+El prototipo de la etapa 1 y las etapas 2 a 6 usaban una estética de panel de gestión genérico: fondo oscuro por defecto, acento verde azulado, tipografía DM Sans y una barra lateral fija de 260 px. Al terminar la etapa 6 la aplicación funcionaba, pero se veía igual que cualquier sistema de inventario. Para la entrega final se rediseñó **la apariencia**, sin cambiar lo que el prototipo había validado.
+
+**Lo que se mantiene del prototipo**
+- Las mismas pantallas principales y el mismo recorrido: Inicio → Punto de venta → Inventario → Alertas, más las pantallas de apoyo.
+- La entidad (el producto), sus atributos y las cuatro operaciones: alta, listado, edición y baja.
+- Las acciones clave a la vista: buscar un artículo, cobrar, editar y eliminar con confirmación.
+
+**Lo que cambió y por qué**
+
+| En el prototipo | En la entrega final | Por qué |
+|---|---|---|
+| Modo oscuro por defecto | Modo claro por defecto (el oscuro sigue disponible) | El mostrador de una ferretería tiene mucha luz; el fondo claro se lee mejor ahí |
+| Acento verde azulado, tipografía DM Sans | Amarillo de cinta de seguridad, negro y gris cemento; Barlow Condensed, Barlow e IBM Plex Mono | Darle identidad propia de ferretería y diferenciarla de un sistema genérico. Los precios en letra monoespaciada se comparan mejor de un vistazo |
+| Barra lateral fija | Barra superior con la pantalla actual y menú a pantalla completa | En el celular la barra lateral ocupaba lugar o quedaba escondida. Así el usuario siempre ve dónde está (heurística: visibilidad del estado del sistema) |
+| Tablas y tarjetas genéricas | Productos como **etiquetas de góndola** y stock como **cajones con medidor de nivel** | Usar objetos que la encargada ya conoce del local (heurística: relación entre el sistema y el mundo real) |
+| Inicio con indicadores | Inicio de mostrador: buscador grande y botones grandes con las acciones del día | Llevar directo a la acción principal, que es vender rápido |
+
+**Lo que se agregó después del prototipo**
+- Carga de listas de proveedores en CSV, Recepción de mercadería, libreta de fiados y cierre de caja funcionales. Surgieron al usar la aplicación con el circuito real de la ferretería: llega la lista del proveedor, llega la mercadería y se vende.
+
+El prototipo de Figma quedó como registro de la etapa 1. Las capturas de esta entrega muestran el diseño final.
+
 ## Integrantes
 - **Agustin Purino** — todo el proyecto: investigación y prototipo (etapa 1), maquetado HTML (2), estilos y diseño responsive (3), interactividad con JavaScript (4), aplicación en React (5), API con Node.js y Express (6) y el rediseño "Mostrador primero" de la entrega final.
 
