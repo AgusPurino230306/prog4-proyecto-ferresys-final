@@ -4,7 +4,7 @@ import Filtros from '../components/Filtros.jsx'
 import ImagenProducto from '../components/ImagenProducto.jsx'
 import Icono from '../components/Icono.jsx'
 import Ticket from '../components/Ticket.jsx'
-import { pesos, hoyISO } from '../utils/formato.js'
+import { pesos } from '../utils/formato.js'
 
 const POR_TANDA = 30   // cuántos productos se muestran por vez (con miles de productos, no se dibujan todos)
 
@@ -71,15 +71,11 @@ export default function PuntoDeVenta({ productos, ventas, alVender, avisar, agre
     const fallar = (m) => { setError(m); avisar(m) }
     if (!lineas.length) { fallar('Agregá al menos un producto antes de cobrar.'); return }
     if (pago === 'Fiado' && !cliente.trim()) { fallar('Para vender en fiado, escribí el nombre del cliente.'); return }
-    const venta = {
-      id: 'T-' + String(ventas.length + 1).padStart(5, '0'), fecha: new Date().toLocaleString('es-AR', { hour12: false }), dia: hoyISO(), devoluciones: [],
-      cliente: cliente.trim() || 'Consumidor final', pago, descuento: pct, total, estado: 'completada',
-      items: lineas.map(({ p, n }) => ({ codigo: p.codigo, nombre: p.nombre, precio: p.precio, cant: n, devuelto: 0 })),
-    }
-    // La venta se registra solo si el servidor pudo descontar el stock
+    // El servidor pone el número de ticket y los precios, descuenta el stock y guarda la venta (POST /api/ventas)
+    const pedido = { items: lineas.map(({ p, n }) => ({ codigo: p.codigo, cant: n })), pago, descuento: pct, cliente: cliente.trim() }
     setCobrando(true)
     try {
-      await alVender(venta)
+      const venta = await alVender(pedido)
       setTicket(venta); setCarrito({}); setCliente('')
     } catch (e) {
       fallar('No se pudo cobrar: ' + e.message)

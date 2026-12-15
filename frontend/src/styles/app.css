@@ -123,3 +123,10 @@ div.alerta .btn{margin-top:.7rem}
 .producto-extra{display:block;font-size:.8rem;margin-top:.15rem}
 /* Los cuadros de diálogo (confirmar, ticket) se centran en la pantalla: el reset general les quitaba el margin automático */
 dialog{margin:auto}
+
+/* Recepción de mercadería */
+.lista-simple{list-style:none;padding:0;margin:.5rem 0 0;display:grid;gap:.35rem}
+.lista-simple li{padding:.45rem .6rem;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);gap:.5rem}
+input.cant-recepcion{width:7rem}
+.celda-articulo{min-width:0;white-space:normal;overflow-wrap:anywhere}
+@media (max-width:640px){.celda-articulo{text-align:right}}

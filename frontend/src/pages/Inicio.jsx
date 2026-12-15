@@ -13,6 +13,7 @@ const ACCIONES = [
   { id: 'cierre', icono: 'cierre', texto: 'Cierre de caja', ayuda: 'Cuánto entró y por qué medio' },
   { id: 'inventario', icono: 'inventario', texto: 'Inven\u00ADtario', ayuda: 'Buscar, editar y eliminar artículos' },
   { id: 'alertas', icono: 'alertas', texto: 'Reponer', ayuda: 'Artículos bajo el mínimo', alerta: true },
+  { id: 'recepcion', icono: 'cajon', texto: 'Recibir mercadería', ayuda: 'Sumar al stock lo que llegó' },
   { id: 'aumento', icono: 'aumento', texto: 'Subir precios', ayuda: 'Aumento masivo por categoría' },
   { id: 'listas', icono: 'importar', texto: 'Lista de proveedor', ayuda: 'Cargar precios desde un CSV' },
   { id: 'nuevo', icono: 'nuevo', texto: 'Nuevo artículo', ayuda: 'Cargar un producto' },

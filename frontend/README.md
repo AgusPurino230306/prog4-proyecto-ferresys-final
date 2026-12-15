@@ -101,6 +101,7 @@ graph TD
 | `MenuCompleto` | `pantallas`, `actual`, `alIr`, `alCerrar` | Menú a pantalla completa (marca la pantalla actual) |
 | `Fiados` | `fiados`, `alMovimiento`, `avisar` | Libreta: formulario de nueva deuda y de pago; cada operación es un movimiento (+ deuda, − pago) |
 | `Cierre` | `cierres`, `ventas`, `empleados`, `alCerrar`, `avisar` | Cierre en vivo y formulario "Cerrar la caja" con la diferencia calculada mientras se escribe |
+| `Recepcion` | `productos`, `alIngresar`, `avisar` | Recepción de mercadería: buscar, cantidades validadas por fila e ingreso al stock |
 | `ListasProveedores` | `avisar`, `alCambiarProductos` | Pantalla de carga de listas CSV: pasos proveedor → columnas → vista previa → cargar, e historial con deshacer. Usa `api/importaciones.js` y, al cargar o deshacer, pide recargar los productos |
 | `EtiquetaPrecio` | `producto`, `alElegir` | Resultados del buscador del Inicio (etiqueta de góndola) |
 | `Cajonera` | `categorias`, `alElegir` | Cajones de stock por categoría en el Inicio |
@@ -124,7 +125,7 @@ graph TD
 
 **Navegación sin librerías:** la pantalla actual sale de la dirección (`#/inventario`, `#/editar/HEM-001`). `ir()` cambia `window.location.hash` y un `useEffect` escucha el evento `hashchange` para actualizar el estado; así funcionan el botón atrás, recargar la página y los enlaces directos sin instalar React Router.
 
-Desde la etapa 6, **los productos se guardan en el servidor** (ver "Conexión con la API"). Las ventas y la libreta de fiados todavía se guardan en el navegador con el hook propio `useAlmacenado`, que funciona como `useState` pero persiste en `localStorage`.
+Desde la etapa 6, **los productos se guardan en el servidor** (ver "Conexión con la API"). Las ventas se guardan en el servidor (hook `useVentas`, `api/ventas.js`). La libreta de fiados todavía se guarda en el navegador con el hook propio `useAlmacenado`, que funciona como `useState` pero persiste en `localStorage`.
 
 ## Datos externos
 
@@ -144,7 +145,9 @@ Para ver el estado de error, apagá el backend y recargá la página: aparece el
 | Guardar en "Nuevo producto" | `POST /api/productos` |
 | Botón **Editar** del Inventario → "Guardar cambios" / cambiar la foto | `PUT /api/productos/:codigo` |
 | Botón **Eliminar** del Inventario (pide confirmación) | `DELETE /api/productos/:codigo` |
-| Cobrar, devolver artículos o anular una venta | `PATCH /api/productos/stock` |
+| Cobrar | `POST /api/ventas` |
+| Devolver artículos / anular una venta | `POST /api/ventas/:id/devolucion` / `POST /api/ventas/:id/anular` |
+| Recepción de mercadería | `PATCH /api/productos/stock` |
 | Aplicar un aumento o "Volver al precio anterior" | `PATCH /api/productos/precios` |
 
 ## Estructura de carpetas

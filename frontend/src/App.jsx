@@ -10,6 +10,7 @@ import Inventario from './pages/Inventario.jsx'
 import NuevoProducto from './pages/NuevoProducto.jsx'
 import AumentoPrecios from './pages/AumentoPrecios.jsx'
 import ListasProveedores from './pages/ListasProveedores.jsx'
+import Recepcion from './pages/Recepcion.jsx'
 import Alertas from './pages/Alertas.jsx'
 import Cierre from './pages/Cierre.jsx'
 import Facturacion from './pages/Facturacion.jsx'
@@ -18,7 +19,9 @@ import Fiados from './pages/Fiados.jsx'
 import Empleados from './pages/Empleados.jsx'
 import useDatos from './hooks/useDatos.js'
 import useProductos from './hooks/useProductos.js'
+import useVentas from './hooks/useVentas.js'
 import { crearProducto, modificarProducto, eliminarProducto, moverStock, actualizarPrecios } from './api/productos.js'
+import { crearVenta, devolverVenta, anularVenta } from './api/ventas.js'
 import useAlmacenado from './hooks/useAlmacenado.js'
 import { hoyISO } from './utils/formato.js'
 import { fiadosActuales } from './utils/fiados.js'
@@ -34,6 +37,7 @@ const PANTALLAS = [
   { id: 'fiados', icono: 'fiados', texto: 'Libreta de fiados', grupo: 'Ventas' },
   { id: 'inventario', icono: 'inventario', texto: 'Inventario', grupo: 'Stock' },
   { id: 'alertas', icono: 'alertas', texto: 'Alertas de stock', grupo: 'Stock' },
+  { id: 'recepcion', icono: 'cajon', texto: 'Recepción de mercadería', grupo: 'Stock' },
   { id: 'aumento', icono: 'aumento', texto: 'Aumento de precios', grupo: 'Stock' },
   { id: 'listas', icono: 'importar', texto: 'Listas de proveedores', grupo: 'Stock' },
   { id: 'nuevo', icono: 'nuevo', texto: 'Nuevo producto', grupo: 'Stock', oculta: true },
@@ -65,8 +69,11 @@ export default function App() {
   const apiProductos = useProductos()
   const productos = apiProductos.datos
 
+  // ---- Ventas: también vienen de la API (cada venta descuenta el stock en el servidor) ----
+  const apiVentas = useVentas()
+  const ventas = apiVentas.datos
+
   // ---- Estado del negocio que todavía se guarda en el navegador ----
-  const [ventas, setVentas] = useAlmacenado('ferresys_ventas', [])
   const [movimientos, setMovimientos] = useAlmacenado('ferresys_fiados', [])   // fiados y pagos hechos desde el punto de venta
   const [cierresPropios, setCierresPropios] = useAlmacenado('ferresys_cierres', [])           // cierres de caja hechos en esta computadora
   const [preciosPrevios, setPreciosPrevios] = useAlmacenado('ferresys_precios_prev', null)   // { codigo: precio } antes del último aumento
@@ -110,40 +117,30 @@ export default function App() {
     const p = productos.find((x) => x.codigo === codigo)
     apiProductos.actualizar([await modificarProducto(codigo, { ...p, imagen })])
   }
-  // Suma o resta stock en el servidor (PATCH /api/productos/stock). pedidos = { codigo: cantidad }
-  async function mover(pedidos) {
-    const lista = Object.entries(pedidos).filter(([, n]) => n !== 0).map(([codigo, cantidad]) => ({ codigo, cantidad }))
-    if (lista.length) apiProductos.actualizar(await moverStock(lista))
+  // Llegó mercadería: suma stock en el servidor (PATCH /api/productos/stock con cantidades positivas)
+  async function ingresarMercaderia(movimientos) {
+    apiProductos.actualizar(await moverStock(movimientos))
   }
 
-  // ---- Operaciones de ventas ----
-  // Primero se descuenta el stock en el servidor: si no alcanza, la venta no se registra.
-  async function vender(venta) {
-    await mover(Object.fromEntries(venta.items.map((i) => [i.codigo, -i.cant])))
-    setVentas((v) => [...v, venta])
+  // ---- Operaciones de ventas (POST /api/ventas...) ----
+  // El servidor guarda la venta y cambia el stock en el mismo paso: si algo falla, no se registra nada.
+  // Lo que devuelve (la venta y los productos con el stock nuevo) se copia al estado.
+  async function vender(pedido) {
+    const { venta, productos: cambiados } = await crearVenta(pedido)
+    apiVentas.guardar(venta); apiProductos.actualizar(cambiados)
     if (venta.pago === 'Fiado') setMovimientos((m) => [...m, { cliente: venta.cliente, monto: venta.total, dia: venta.dia }])
+    return venta
   }
   async function devolver(id, pedidos) {
-    await mover(pedidos)
-    // Se guarda cuánto se reintegró y qué día, para que el cierre de caja lo reste ese día
-    const original = ventas.find((v) => v.id === id)
-    const bruto = Object.entries(pedidos).reduce((s, [codigo, n]) => s + n * original.items.find((i) => i.codigo === codigo).precio, 0)
-    const monto = Math.round(bruto * (1 - original.descuento / 100))
-    if (original.pago === 'Fiado') setMovimientos((m) => [...m, { cliente: original.cliente, monto: -monto, dia: hoyISO() }])
-    setVentas((lista) => lista.map((v) => (v.id !== id ? v : {
-      ...v,
-      devoluciones: [...(v.devoluciones || []), { dia: hoyISO(), monto }],
-      items: v.items.map((i) => (pedidos[i.codigo] ? { ...i, devuelto: i.devuelto + pedidos[i.codigo] } : i)),
-    })))
+    const items = Object.fromEntries(Object.entries(pedidos).filter(([, n]) => n > 0))
+    const { venta, productos: cambiados, monto } = await devolverVenta(id, items)
+    apiVentas.guardar(venta); apiProductos.actualizar(cambiados)
+    if (venta.pago === 'Fiado') setMovimientos((m) => [...m, { cliente: venta.cliente, monto: -monto, dia: hoyISO() }])
   }
   async function anular(id) {
-    const v = ventas.find((x) => x.id === id)
-    await mover(Object.fromEntries(v.items.map((i) => [i.codigo, i.cant - i.devuelto])))
-    if (v.pago === 'Fiado') {
-      const restante = Math.round(v.items.reduce((s, i) => s + (i.cant - i.devuelto) * i.precio, 0) * (1 - v.descuento / 100))
-      setMovimientos((m) => [...m, { cliente: v.cliente, monto: -restante, dia: hoyISO() }])
-    }
-    setVentas((lista) => lista.map((x) => (x.id !== id ? x : { ...x, estado: 'anulada', items: x.items.map((i) => ({ ...i, devuelto: i.cant })) })))
+    const { venta, productos: cambiados, restante } = await anularVenta(id)
+    apiVentas.guardar(venta); apiProductos.actualizar(cambiados)
+    if (venta.pago === 'Fiado' && restante) setMovimientos((m) => [...m, { cliente: venta.cliente, monto: -restante, dia: hoyISO() }])
   }
   // Aumento masivo: se guardan los precios anteriores para poder volver atrás (PATCH /api/productos/precios)
   async function aplicarAumento(nuevos) {
@@ -162,8 +159,8 @@ export default function App() {
   const actual = PANTALLAS.find((p) => p.id === pantalla)
   // El título de la pestaña dice en qué pantalla está (también lo leen los lectores de pantalla)
   useEffect(() => { document.title = actual.texto + ' · FerreSys' }, [actual])
-  const cargandoPanel = apiProductos.cargando || apiFacturas.cargando || apiFiados.cargando || apiCierres.cargando
-  const errorPanel = apiProductos.error || apiFacturas.error || apiFiados.error || apiCierres.error
+  const cargandoPanel = apiProductos.cargando || apiVentas.cargando || apiFacturas.cargando || apiFiados.cargando || apiCierres.cargando
+  const errorPanel = apiProductos.error || apiVentas.error || apiFacturas.error || apiFiados.error || apiCierres.error
   const fiados = fiadosActuales(apiFiados.datos, movimientos)
   const nuevoMovimiento = (m) => setMovimientos((lista) => [...lista, m])
   // Cierres propios primero (más nuevos), después los de ejemplo
@@ -178,13 +175,14 @@ export default function App() {
     panel: <Panel productos={productos} facturas={apiFacturas.datos} cierres={cierres} fiados={fiados} ventas={ventas} cargando={cargandoPanel} error={errorPanel} />,
     pos: <Cargable api={apiProductos}>{(prods) => <PuntoDeVenta productos={prods} ventas={ventas} alVender={vender} avisar={avisar}
       agregarInicial={agregarInicial} alUsarInicial={() => setAgregarInicial(null)} />}</Cargable>,
-    devoluciones: <Devoluciones ventas={ventas} alDevolver={devolver} alAnular={anular} avisar={avisar} />,
+    devoluciones: <Cargable api={apiVentas}>{(v) => <Devoluciones ventas={v} alDevolver={devolver} alAnular={anular} avisar={avisar} />}</Cargable>,
     facturacion: <Cargable api={apiFacturas}>{(d) => <Facturacion facturas={d} />}</Cargable>,
     presupuestos: <Cargable api={apiPresupuestos}>{(d) => <Presupuestos presupuestos={d} />}</Cargable>,
     fiados: <Cargable api={apiFiados}>{(d) => <Fiados fiados={fiadosActuales(d, movimientos)} alMovimiento={nuevoMovimiento} avisar={avisar} />}</Cargable>,
     inventario: <Cargable api={apiProductos}>{(prods) => <Inventario productos={prods} alIrNuevo={() => ir('nuevo')}
       alEditar={(codigo) => ir('editar', codigo)} alEliminar={eliminar} alCambiarFoto={cambiarFoto} avisar={avisar} />}</Cargable>,
     alertas: <Cargable api={apiProductos}>{(prods) => <Alertas productos={prods} />}</Cargable>,
+    recepcion: <Cargable api={apiProductos}>{(prods) => <Recepcion productos={prods} alIngresar={ingresarMercaderia} avisar={avisar} />}</Cargable>,
     aumento: <Cargable api={apiProductos}>{(prods) => <AumentoPrecios productos={prods} hayPrevio={Boolean(preciosPrevios)} alAplicar={aplicarAumento} alDeshacer={deshacerAumento} avisar={avisar} />}</Cargable>,
     listas: <ListasProveedores avisar={avisar} alCambiarProductos={apiProductos.recargar} />,
     nuevo: <Cargable api={apiProductos}>{(prods) => <NuevoProducto key="nuevo" productos={prods} alGuardar={guardarNuevo} />}</Cargable>,

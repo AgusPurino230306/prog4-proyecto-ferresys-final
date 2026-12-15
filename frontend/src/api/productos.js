@@ -5,7 +5,7 @@ const API_URL = import.meta.env.VITE_API_URL
 
 // Hace el pedido y devuelve el JSON. Si la API responde con error, lanza un Error con el
 // mensaje que mandó el servidor ({ "error": "..." }) para mostrarlo tal cual en la interfaz.
-async function pedir(ruta, { metodo = 'GET', cuerpo } = {}) {
+export async function pedir(ruta, { metodo = 'GET', cuerpo } = {}) {
   if (!API_URL) throw new Error('Falta configurar VITE_API_URL en frontend/.env (ver README).')
   let respuesta
   try {
