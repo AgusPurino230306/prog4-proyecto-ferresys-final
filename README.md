@@ -94,7 +94,10 @@ Si la cambiás, detené y volvé a ejecutar `npm run dev` en el frontend para qu
 | **Alertas de stock** | Artículos bajo el mínimo y cuánto reponer | `GET /api/productos` |
 | **Aumento de precios** | Aumento por categoría con vista previa y "volver al precio anterior" | `PATCH /api/productos/precios` |
 | **Listas de proveedores** | Subir el CSV de un proveedor, elegir las columnas, revisar qué cambia, cargar y deshacer | `/api/importaciones/...` |
-| Devoluciones, Cierre de caja, Resumen, Facturación, Presupuestos, Fiados, Empleados | Pantallas de apoyo del negocio | — / `PATCH .../stock` |
+| **Libreta de fiados** | Anotar una deuda y registrar pagos (con validación; un pago no puede superar la deuda) | — (navegador) |
+| **Cierre de caja** | Cierre en vivo por medio de pago; **Cerrar la caja**: se cuenta el efectivo y se calcula la diferencia | — (navegador) |
+| Devoluciones | Devolver artículos o anular una venta | `PATCH /api/productos/stock` |
+| Resumen, Facturación, Presupuestos, Empleados | Consulta (datos de ejemplo) | — |
 
 ## Capturas
 
@@ -320,7 +323,7 @@ En `index.js`, en este orden:
 | Requisito | Cómo se cumple |
 |---|---|
 | Pantalla de inicio | Explica qué es FerreSys y para quién es, y lleva a la acción principal (**Vender**, buscador grande) |
-| Navegación consistente | La misma barra superior en todas las pantallas indica dónde está el usuario (`FerreSys / Inventario`); el menú marca la pantalla actual |
+| Navegación consistente | La misma barra superior en todas las pantallas indica dónde está el usuario (`FerreSys / Inventario`); el menú marca la pantalla actual. Cada pantalla tiene su dirección (`#/inventario`, `#/editar/HEM-001`): funcionan el botón **atrás** del navegador y del celular, recargar la página y compartir el enlace, y el título de la pestaña cambia con la pantalla |
 | Gestión completa de la entidad | Productos: alta (Nuevo producto), listado (Inventario), edición (Editar) y baja (Eliminar) |
 | Búsqueda o filtro | Búsqueda por nombre o código y filtro por categoría (en la interfaz y en la API con `?q=` y `?categoria=`) |
 | Formularios validados | Campos obligatorios y formatos, con el error junto a cada campo (producto y proveedor); el servidor vuelve a validar |
@@ -333,7 +336,7 @@ En `index.js`, en este orden:
 | Documentación | Este README |
 
 ## Lo que no se incluye (y por qué)
-Como indica la consigna, no hay **inicio de sesión** ni **base de datos**: los productos, los proveedores y el historial de listas se guardan en archivos JSON dentro de `backend/src/data/` y la aplicación se ejecuta en la computadora. Las ventas y los fiados se guardan en el navegador (`localStorage`).
+Como indica la consigna, no hay **inicio de sesión** ni **base de datos**: los productos, los proveedores y el historial de listas se guardan en archivos JSON dentro de `backend/src/data/` y la aplicación se ejecuta en la computadora. Las ventas, los movimientos de fiados y los cierres de caja se guardan en el navegador (`localStorage`). Facturación, Presupuestos y Empleados son pantallas de consulta con datos de ejemplo.
 
 ## Correcciones aplicadas
 _Completar con las devoluciones recibidas en cada etapa y qué se cambió._ Cambios de la entrega final:
@@ -342,4 +345,6 @@ _Completar con las devoluciones recibidas en cada etapa y qué se cambió._ Camb
 - El menú lateral se reemplazó por una barra superior y un menú a pantalla completa, más cómodos en el celular.
 - En el Inventario, **Editar** y **Eliminar** quedaron siempre a la vista (antes había que desplazar la tabla hacia el costado).
 - Los cuadros de confirmación ahora aparecen centrados en la pantalla.
+- Los botones que decían "se habilitará en la próxima versión" se resolvieron: **Nueva deuda** y **Registrar pago** en la libreta de fiados y **Cerrar la caja** ahora funcionan; Facturación, Presupuestos y Empleados quedaron como pantallas de consulta.
+- Cada pantalla tiene su propia dirección, así que el botón **atrás** del celular vuelve a la pantalla anterior en lugar de salir de la aplicación.
 - Se sumó la **carga de listas de proveedores en CSV**, que antes solo existía en la versión con base de datos, adaptada para guardar en archivos JSON.

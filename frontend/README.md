@@ -99,6 +99,8 @@ graph TD
 | `EncabezadoPagina` | `titulo`, `subtitulo`, `boton`, `alClick` | Pantallas nuevas |
 | `Barra` | `titulo`, `enInicio`, `alertas`, `alMenu`, `alInicio` | Barra superior de todas las pantallas |
 | `MenuCompleto` | `pantallas`, `actual`, `alIr`, `alCerrar` | Menú a pantalla completa (marca la pantalla actual) |
+| `Fiados` | `fiados`, `alMovimiento`, `avisar` | Libreta: formulario de nueva deuda y de pago; cada operación es un movimiento (+ deuda, − pago) |
+| `Cierre` | `cierres`, `ventas`, `empleados`, `alCerrar`, `avisar` | Cierre en vivo y formulario "Cerrar la caja" con la diferencia calculada mientras se escribe |
 | `ListasProveedores` | `avisar`, `alCambiarProductos` | Pantalla de carga de listas CSV: pasos proveedor → columnas → vista previa → cargar, e historial con deshacer. Usa `api/importaciones.js` y, al cargar o deshacer, pide recargar los productos |
 | `EtiquetaPrecio` | `producto`, `alElegir` | Resultados del buscador del Inicio (etiqueta de góndola) |
 | `Cajonera` | `categorias`, `alElegir` | Cajones de stock por categoría en el Inicio |
@@ -119,6 +121,8 @@ graph TD
 | `cantidades`, `motivo` | `TarjetaVenta` | Formulario de devolución |
 
 `App` guarda el estado del negocio y pasa a cada pantalla los datos y las funciones por props (`alVender`, `alDevolver`, `alAnular`, `alAplicar`). Al ser estado compartido, una venta baja el stock y las alertas se actualizan solas en todas las pantallas.
+
+**Navegación sin librerías:** la pantalla actual sale de la dirección (`#/inventario`, `#/editar/HEM-001`). `ir()` cambia `window.location.hash` y un `useEffect` escucha el evento `hashchange` para actualizar el estado; así funcionan el botón atrás, recargar la página y los enlaces directos sin instalar React Router.
 
 Desde la etapa 6, **los productos se guardan en el servidor** (ver "Conexión con la API"). Las ventas y la libreta de fiados todavía se guardan en el navegador con el hook propio `useAlmacenado`, que funciona como `useState` pero persiste en `localStorage`.
 
@@ -186,7 +190,7 @@ frontend/
 
 | Antes (3.1) | Ahora (4.1) |
 |---|---|
-| Un archivo HTML por pantalla | Un solo proyecto con navegación por estado |
+| Un archivo HTML por pantalla | Un solo proyecto con navegación por estado y dirección `#/pantalla` |
 | Manipulación del DOM con `document.querySelector` | Estado con `useState` y JSX |
 | Datos escritos en el código | Datos cargados con `fetch` desde JSON |
 | Menú agrupado en Ventas, Stock y Administración | Con 12 pantallas, agrupar reduce el tiempo para encontrar cada una |
