@@ -1,6 +1,6 @@
 # FerreSys · Frontend (React)
 
-> Este archivo documenta el diseño de la aplicación de React (Ejercitación 4.1) y cómo se conectó a la API propia en la 5.1.
+> Este archivo documenta cómo está armada la aplicación de React: componentes, estado, props y conexión con la API.
 > **Para instalar y ejecutar el proyecto completo (frontend + backend), seguí el [README principal](../README.md).**
 
 Aplicación web para administrar una ferretería, hecha con **React + Vite**. Es la evolución del sitio en HTML, CSS y JavaScript puros: mantiene la misma experiencia y estética, pero organizada en componentes, con estado y datos externos.
@@ -10,13 +10,12 @@ Aplicación web para administrar una ferretería, hecha con **React + Vite**. Es
 | | |
 |---|---|
 | **Integrantes** | Agustin Purino|
-| **Aplicación publicada (versión 4.1)** | https://ferresysreact.netlify.app/ |
-| **Repositorio** | https://github.com/AgusPurino230306/ferresys-fullstack (la 4.1 está en https://github.com/AgusPurino230306/ferresys-react) |
+| **Repositorio** | https://github.com/AgusPurino230306/prog4-proyecto-ferresys-final |
 | **Prototipo de Figma** | https://www.figma.com/make/pZT1V9jL7ZSubWLf1kw29h/Prototipo-de-sitio-web |
 
 ## Descripción
 
-FerreSys ayuda a la encargada o al cajero de una ferretería de barrio a vender rápido, controlar el stock y no quedarse sin artículos. Tiene 12 pantallas:
+FerreSys ayuda a la encargada o al cajero de una ferretería de barrio a vender rápido, controlar el stock y no quedarse sin artículos. Tiene una pantalla de inicio de mostrador y 12 pantallas más:
 
 | Grupo | Pantallas |
 |---|---|
@@ -40,8 +39,11 @@ npm run build      # versión de producción en la carpeta dist/
 
 ```mermaid
 graph TD
-  App --> Sidebar --> NavItem
-  App --> Topbar --> BotonTema
+  App --> Barra --> BotonTema
+  App --> MenuCompleto
+  App --> Inicio
+  Inicio --> EtiquetaPrecio --> ImagenProducto
+  Inicio --> Cajonera
   App --> Cargable
   App --> Panel --> TarjetaKpi
   App --> Inventario
@@ -95,7 +97,11 @@ graph TD
 | `CampoFoto` / `CambiarFoto` | `imagen`, `alCambiar` / `producto`, `alGuardar` | Nuevo producto e Inventario |
 | `Icono` | `nombre`, `tam` | Menú, botones, tarjetas e insignias |
 | `EncabezadoPagina` | `titulo`, `subtitulo`, `boton`, `alClick` | Pantallas nuevas |
-| `NavItem` | `icono`, `texto`, `activo`, `alClick`, `insignia` | Menú lateral |
+| `Barra` | `titulo`, `enInicio`, `alertas`, `alMenu`, `alInicio` | Barra superior de todas las pantallas |
+| `MenuCompleto` | `pantallas`, `actual`, `alIr`, `alCerrar` | Menú a pantalla completa (marca la pantalla actual) |
+| `EtiquetaPrecio` | `producto`, `alElegir` | Resultados del buscador del Inicio (etiqueta de góndola) |
+| `Cajonera` | `categorias`, `alElegir` | Cajones de stock por categoría en el Inicio |
+| `Dona` / `GraficoArea` | `datos` | Gráficos del Resumen |
 
 ## Estado y props
 
@@ -113,7 +119,7 @@ graph TD
 
 `App` guarda el estado del negocio y pasa a cada pantalla los datos y las funciones por props (`alVender`, `alDevolver`, `alAnular`, `alAplicar`). Al ser estado compartido, una venta baja el stock y las alertas se actualizan solas en todas las pantallas.
 
-Desde la 5.1, **los productos se guardan en el servidor** (ver "Conexión con la API"). Las ventas y la libreta de fiados todavía se guardan en el navegador con el hook propio `useAlmacenado`, que funciona como `useState` pero persiste en `localStorage`.
+Desde la etapa 6, **los productos se guardan en el servidor** (ver "Conexión con la API"). Las ventas y la libreta de fiados todavía se guardan en el navegador con el hook propio `useAlmacenado`, que funciona como `useState` pero persiste en `localStorage`.
 
 ## Datos externos
 
@@ -121,7 +127,7 @@ Los **productos** vienen de la API propia (`GET /api/productos`). Los datos de e
 
 Para ver el estado de error, apagá el backend y recargá la página: aparece el mensaje y un botón **Reintentar**.
 
-## Conexión con la API (5.1)
+## Conexión con la API
 
 - La dirección de la API se lee de `import.meta.env.VITE_API_URL` (archivo `frontend/.env`). No está escrita en ningún componente.
 - Todos los pedidos están en un solo archivo, `src/api/productos.js`. Si la API responde con un error, se lanza un `Error` con el mensaje que mandó el servidor (`{ "error": "..." }`) y la pantalla lo muestra tal cual.
@@ -162,7 +168,7 @@ frontend/
 
 - HTML semántico conservado en el JSX, un solo `h1` por pantalla y `alt` en todas las imágenes.
 - Navegación con teclado, foco visible y mensajes de error con `role="alert"`.
-- Menú hamburguesa en celulares y modo claro u oscuro con variables CSS.
+- Barra superior con botón **Menú** que abre todas las pantallas a pantalla completa (cómodo en el celular), y modo claro u oscuro con variables CSS.
 
 | Categoría de Lighthouse | Puntaje 92 |
 |---|---|

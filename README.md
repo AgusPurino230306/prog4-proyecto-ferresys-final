@@ -1,28 +1,45 @@
-# FerreSys · Gestión ferretera (full stack)
+# FerreSys · Proyecto Final
 
-Sistema web para una ferretería de barrio: vender rápido en el mostrador, controlar el stock y no quedarse sin artículos.
-Proyecto anual: diseño (1.1) → sitio HTML/CSS/JS (3.1) → aplicación de React (4.1) → **producto full stack con API propia (5.1)**.
+**El mostrador de la ferretería de barrio.** Aplicación web para que quien atiende una ferretería venda rápido, controle el stock y sepa qué reponer antes de quedarse sin artículos.
+
+Proyecto Final de Programación IV, desarrollado por etapas: diseño UX/UI → HTML → CSS → JavaScript → React → Node.js → **entrega final**.
 
 | | |
 |---|---|
-| **Integrantes** | Agustin Purino |
-| **Repositorio (5.1, este)** | https://github.com/AgusPurino230306/ferresys-fullstack |
-| **Repositorio de la 4.1 (React)** | https://github.com/AgusPurino230306/ferresys-react |
-| **Aplicación de la 4.1 publicada** | https://ferresysreact.netlify.app/ |
+| **Modalidad** | Individual (4 pantallas principales y 1 entidad con alta, listado, edición y baja) |
+| **Repositorio** | https://github.com/AgusPurino230306/prog4-proyecto-ferresys-final |
 | **Prototipo de Figma** | https://www.figma.com/make/pZT1V9jL7ZSubWLf1kw29h/Prototipo-de-sitio-web |
+| **Presentación de la etapa 1** | _pegar acá el enlace a la presentación_ |
 
-```
-ferresys-fullstack/
-├── frontend/   Aplicación de React + Vite (copia de la 4.1, ahora conectada a la API)
-├── backend/    API REST con Node.js + Express (datos en un archivo JSON)
-└── README.md
-```
+## Descripción
+
+### El problema
+En una ferretería de barrio el mostrador suele estar lleno, hay miles de artículos chicos y el stock se controla "a ojo". Quien atiende pierde tiempo buscando precios, vende artículos que ya no hay y se da cuenta tarde de que algo se terminó.
+
+### Para quién es
+Para la encargada o el cajero de una ferretería chica: personas que necesitan resolver rápido, muchas veces desde el celular, sin aprender un sistema complicado.
+
+### Qué hace
+- **Inicio de mostrador:** un buscador grande (código o nombre + Enter lleva el artículo al carrito), botones grandes con las acciones del día, "cómo viene el día" y los **cajones de stock** por categoría.
+- **Gestión de productos (la entidad principal):** alta, listado, edición y baja, con búsqueda, filtro por categoría, validación de cada campo y confirmación antes de eliminar.
+- **Punto de venta:** carrito, descuentos, medios de pago, fiado y ticket imprimible. Al cobrar, el stock se descuenta en el servidor.
+- **Alertas de stock, aumento masivo de precios, devoluciones, cierre de caja** y un **resumen con gráficos**.
+
+### Diseño: "Mostrador primero"
+Para que no se vea como cualquier sistema de inventario, la interfaz toma la identidad de una ferretería:
+- Amarillo de **cinta de seguridad**, negro y gris cemento; tipografías **Barlow Condensed** (letrero), **Barlow** (texto) e **IBM Plex Mono** (precios), incluidas en el proyecto.
+- Los productos se muestran como **etiquetas de góndola** y el stock como **cajones con medidor de nivel**.
+- Sin barra lateral: una barra superior con la pantalla actual y un **menú a pantalla completa**, cómodo en el celular.
+- Modo claro (por defecto, porque el mostrador tiene mucha luz) y modo oscuro.
+
+## Integrantes
+- **Agustin Purino** — todo el proyecto: investigación y prototipo (etapa 1), maquetado HTML (2), estilos y diseño responsive (3), interactividad con JavaScript (4), aplicación en React (5), API con Node.js y Express (6) y el rediseño "Mostrador primero" de la entrega final.
 
 ## Cómo ejecutarlo
 
 ```bash
-git clone https://github.com/AgusPurino230306/ferresys-fullstack.git
-cd ferresys-fullstack
+git clone https://github.com/AgusPurino230306/prog4-proyecto-ferresys-final.git
+cd prog4-proyecto-ferresys-final
 ```
 
 Requiere [Node.js](https://nodejs.org) **20 o superior**. Durante el desarrollo tienen que estar corriendo **los dos servidores a la vez**, cada uno en su propia terminal.
@@ -64,7 +81,45 @@ Si la cambiás, detené y volvé a ejecutar `npm run dev` en el frontend para qu
 
 ---
 
-## 1. Planificar: diseño de la API
+## Pantallas
+
+| Pantalla | Qué permite | Endpoints que usa |
+|---|---|---|
+| **Inicio** | Buscar un artículo y llevarlo al carrito, acceder a cada acción, ver el resumen del día y los cajones de stock | `GET /api/productos` |
+| **Inventario** | Listado con búsqueda y filtro por categoría; **Editar** y **Eliminar** (con confirmación); cambiar la foto; exportar CSV | `GET`, `PUT`, `DELETE` |
+| **Nuevo / Editar producto** | Formulario controlado con validación junto a cada campo | `POST`, `PUT` |
+| **Punto de venta** | Carrito, cobro, ticket | `PATCH /api/productos/stock` |
+| **Alertas de stock** | Artículos bajo el mínimo y cuánto reponer | `GET /api/productos` |
+| **Aumento de precios** | Aumento por categoría con vista previa y "volver al precio anterior" | `PATCH /api/productos/precios` |
+| Devoluciones, Cierre de caja, Resumen, Facturación, Presupuestos, Fiados, Empleados | Pantallas de apoyo del negocio | — / `PATCH .../stock` |
+
+## Capturas
+
+Escritorio y móvil de cada pantalla (carpeta [`capturas/`](capturas/)):
+
+| Pantalla | Escritorio | Móvil |
+|---|---|---|
+| Inicio | ![Inicio en escritorio](capturas/inicio-escritorio.png) | ![Inicio en móvil](capturas/inicio-movil.png) |
+| Inventario | ![Inventario en escritorio](capturas/inventario-escritorio.png) | ![Inventario en móvil](capturas/inventario-movil.png) |
+| Nuevo producto | ![Formulario en escritorio](capturas/nuevo-escritorio.png) | ![Formulario en móvil](capturas/nuevo-movil.png) |
+| Punto de venta | ![Punto de venta en escritorio](capturas/venta-escritorio.png) | ![Punto de venta en móvil](capturas/venta-movil.png) |
+| Alertas de stock | ![Alertas en escritorio](capturas/alertas-escritorio.png) | ![Alertas en móvil](capturas/alertas-movil.png) |
+| Menú | ![Menú en escritorio](capturas/menu-escritorio.png) | ![Menú en móvil](capturas/menu-movil.png) |
+
+Pruebas de la API (Thunder Client), incluidos los errores:
+
+| Prueba | Captura |
+|---|---|
+| `GET /api/productos` (200) | ![GET productos](capturas/api-get.png) |
+| `POST` válido (201) | ![POST 201](capturas/api-post-201.png) |
+| `POST` con datos inválidos (400) | ![POST 400](capturas/api-post-400.png) |
+| `PUT` (200) | ![PUT 200](capturas/api-put-200.png) |
+| `DELETE` (204) | ![DELETE 204](capturas/api-delete-204.png) |
+| Producto inexistente (404) | ![GET 404](capturas/api-404.png) |
+
+---
+
+## API REST (backend)
 
 **Recurso principal: `productos`.** Es la entidad central del sistema: la usan el Inventario, el Punto de venta, las Alertas de stock, el Aumento de precios y el Panel. Cada producto se identifica por su **código** (por ejemplo `HEM-001`), que ya era la clave en el JSON de la 4.1.
 
@@ -155,7 +210,7 @@ Cuando falla una validación, además se indica el problema de cada campo (el fo
 
 ---
 
-## 2. Construir: cómo está organizado el backend
+## Cómo está organizado el backend
 
 ```
 backend/
@@ -187,14 +242,14 @@ backend/
   - Se escribe primero un archivo temporal y después se renombra, para que `productos.json` nunca quede escrito por la mitad.
 - Solo usa **Express** y **cors** (más los módulos propios de Node). No hay generadores ni librerías que armen la API.
 
-## 3. Implementar: CRUD y validación
+## Validación y códigos de estado
 
 - Los cinco endpoints CRUD de la tabla, con `200`, `201`, `204`, `400` y `404`.
 - **Validación** en `POST` y `PUT`: campos obligatorios, tipos correctos (por ejemplo, `"stock": "5"` como texto es un `400`) y reglas del negocio (precio ≥ costo, código sin repetir).
-- **Extra elegido:** filtros por categoría y por stock bajo, y búsqueda por texto, con query string. Además, dos operaciones de varios productos a la vez (`/stock` y `/precios`) para que la venta y el aumento de precios también queden guardados en el servidor.
+- **Extra:** filtros por categoría y por stock bajo, y búsqueda por texto, con query string. Además, dos operaciones de varios productos a la vez (`/stock` y `/precios`) para que la venta y el aumento de precios también queden guardados en el servidor.
 - `PATCH /stock` es **todo o nada**: si en una venta un artículo no tiene stock suficiente, no se descuenta ninguno y la venta no se registra.
 
-## 4. Proteger: middlewares
+## Middlewares
 
 En `index.js`, en este orden:
 
@@ -205,7 +260,7 @@ En `index.js`, en este orden:
 5. `rutaNoEncontrada` — `404` en JSON: `{ "error": "No existe la ruta GET /api/nada" }`.
 6. `manejarErrores` — recibe `(err, req, res, next)`. Los errores previstos (`ErrorApi`) responden con su código y mensaje; un JSON mal escrito responde `400`; cualquier otro error responde `500` con un mensaje genérico, sin mostrar detalles internos.
 
-## 5. Conectar: frontend + backend
+## Conexión entre el frontend y la API
 
 - La dirección de la API se lee de `import.meta.env.VITE_API_URL`, en un único archivo: `frontend/src/api/productos.js`.
 - **Lectura:** el hook `useProductos` carga la lista con `GET /api/productos` (con "Cargando…" y mensaje de error con botón **Reintentar**).
@@ -225,18 +280,30 @@ En `index.js`, en este orden:
 
 ---
 
-## Lista de control antes de entregar
+## Requisitos mínimos (sección 3 de la consigna)
 
-- [x] Todos los endpoints responden con el código correcto, también en los errores (`400`, `404`).
-- [x] Una ruta inexistente devuelve `404` en JSON.
-- [x] Los cambios hechos desde la interfaz se guardan en `backend/src/data/productos.json` y siguen ahí al reiniciar el servidor.
-- [x] El frontend toma la dirección de la API de `VITE_API_URL`; no está escrita en los componentes.
-- [x] `node_modules` no se sube (`.gitignore` en la raíz y en `backend/`).
-- [ ] Capturas de las pruebas en Thunder Client o Postman (incluidos `400` y `404`) para la presentación.
+| Requisito | Cómo se cumple |
+|---|---|
+| Pantalla de inicio | Explica qué es FerreSys y para quién es, y lleva a la acción principal (**Vender**, buscador grande) |
+| Navegación consistente | La misma barra superior en todas las pantallas indica dónde está el usuario (`FerreSys / Inventario`); el menú marca la pantalla actual |
+| Gestión completa de la entidad | Productos: alta (Nuevo producto), listado (Inventario), edición (Editar) y baja (Eliminar) |
+| Búsqueda o filtro | Búsqueda por nombre o código y filtro por categoría (en la interfaz y en la API con `?q=` y `?categoria=`) |
+| Formularios validados | Campos obligatorios y formatos, con el error junto a cada campo; el servidor vuelve a validar |
+| Respuesta a cada acción | Mensaje al guardar (recién cuando la API respondió bien), confirmación antes de eliminar y mensaje de listado vacío |
+| Estados de carga y error | "Cargando…" mientras llegan los datos; si la API no responde, mensaje claro con botón **Reintentar** |
+| Diseño responsive | Probado en 375 px (móvil) y escritorio; las tablas se convierten en tarjetas en el celular |
+| Accesibilidad básica | Etiquetas semánticas, `alt` en las imágenes, `label` en los campos, foco visible amarillo, uso con teclado (atajos `/` y F1 en el punto de venta) |
+| Consistencia visual | Paleta y tipografías en variables CSS (`industrial.css`); botones, formularios y mensajes con el mismo estilo |
+| Código sin errores | La consola del navegador y la terminal del servidor no muestran errores |
+| Documentación | Este README |
 
-## Publicación (desafío opcional)
+## Lo que no se incluye (y por qué)
+Como indica la consigna, no hay **inicio de sesión** ni **base de datos**: los productos se guardan en `backend/src/data/productos.json` y la aplicación se ejecuta en la computadora. Las ventas y los fiados se guardan en el navegador (`localStorage`).
 
-1. **Backend en Render:** *New → Web Service*, elegir el repositorio, *Root Directory* `backend`, *Build Command* `npm install`, *Start Command* `npm start`. Render asigna `PORT` solo.
-2. **Frontend en Netlify o Vercel:** *Base directory* `frontend`, build `npm run build`, carpeta `frontend/dist`. En las variables de entorno del sitio, cargar `VITE_API_URL=https://TU-API.onrender.com/api` y volver a publicar.
-
-> En el plan gratuito de Render el servidor se "duerme" sin uso (el primer pedido tarda) y los cambios en `productos.json` se pierden al reiniciarse. Para un producto real, el siguiente paso es guardar los datos en una base de datos.
+## Correcciones aplicadas
+_Completar con las devoluciones recibidas en cada etapa y qué se cambió._ Cambios de la entrega final:
+- Rediseño completo de la identidad visual ("Mostrador primero") para diferenciar la aplicación de un sistema de inventario genérico.
+- Nueva pantalla de inicio que explica qué es la aplicación y lleva a la acción principal.
+- El menú lateral se reemplazó por una barra superior y un menú a pantalla completa, más cómodos en el celular.
+- En el Inventario, **Editar** y **Eliminar** quedaron siempre a la vista (antes había que desplazar la tabla hacia el costado).
+- Los cuadros de confirmación ahora aparecen centrados en la pantalla.
