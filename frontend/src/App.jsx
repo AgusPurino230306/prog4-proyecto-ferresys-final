@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import Sidebar from './components/Sidebar.jsx'
-import Topbar from './components/Topbar.jsx'
+import Barra from './components/Barra.jsx'
+import MenuCompleto from './components/MenuCompleto.jsx'
 import Cargable from './components/Cargable.jsx'
+import Inicio from './pages/Inicio.jsx'
 import Panel from './pages/Panel.jsx'
 import PuntoDeVenta from './pages/PuntoDeVenta.jsx'
 import Devoluciones from './pages/Devoluciones.jsx'
@@ -21,8 +22,10 @@ import useAlmacenado from './hooks/useAlmacenado.js'
 import { hoyISO } from './utils/formato.js'
 import { fiadosActuales } from './utils/fiados.js'
 
+// Todas las pantallas de la aplicación. "oculta" = no aparece en el menú (se llega desde otra pantalla).
 const PANTALLAS = [
-  { id: 'panel', icono: 'panel', texto: 'Panel de control', grupo: '' },
+  { id: 'inicio', icono: 'mostrador', texto: 'Inicio', grupo: '' },
+  { id: 'panel', icono: 'panel', texto: 'Resumen y gráficos', grupo: '' },
   { id: 'pos', icono: 'pos', texto: 'Punto de venta', grupo: 'Ventas' },
   { id: 'devoluciones', icono: 'devoluciones', texto: 'Devoluciones', grupo: 'Ventas' },
   { id: 'facturacion', icono: 'facturacion', texto: 'Facturación', grupo: 'Ventas' },
@@ -39,7 +42,8 @@ const PANTALLAS = [
 
 export default function App() {
   // ---- Estado de la interfaz ----
-  const [pantalla, setPantalla] = useState('panel')
+  const [pantalla, setPantalla] = useState('inicio')
+  const [agregarInicial, setAgregarInicial] = useState(null)   // código elegido en el Inicio para abrir el punto de venta con él
   const [menuAbierto, setMenuAbierto] = useState(false)
   const [tema, setTema] = useAlmacenado('tema', 'light')
   const [aviso, setAviso] = useState('')
@@ -139,13 +143,18 @@ export default function App() {
   }
 
   const actual = PANTALLAS.find((p) => p.id === pantalla)
-  const cargandoPanel = apiProductos.cargando || apiFacturas.cargando || apiFiados.cargando
-  const errorPanel = apiProductos.error || apiFacturas.error || apiFiados.error
+  const cargandoPanel = apiProductos.cargando || apiFacturas.cargando || apiFiados.cargando || apiCierres.cargando
+  const errorPanel = apiProductos.error || apiFacturas.error || apiFiados.error || apiCierres.error
+  const fiados = fiadosActuales(apiFiados.datos, movimientos)
+  const cambiarTema = () => setTema(tema === 'dark' ? 'light' : 'dark')
 
   // Renderizado condicional: solo se muestra la pantalla elegida
   const vistas = {
-    panel: <Panel productos={productos} facturas={apiFacturas.datos} fiados={fiadosActuales(apiFiados.datos, movimientos)} ventas={ventas} cargando={cargandoPanel} error={errorPanel} />,
-    pos: <Cargable api={apiProductos}>{(prods) => <PuntoDeVenta productos={prods} ventas={ventas} alVender={vender} avisar={avisar} />}</Cargable>,
+    inicio: <Cargable api={apiProductos}>{(prods) => <Inicio productos={prods} ventas={ventas} fiados={fiados} alIr={ir}
+      alVender={(codigo) => { setAgregarInicial(codigo); ir('pos') }} />}</Cargable>,
+    panel: <Panel productos={productos} facturas={apiFacturas.datos} cierres={apiCierres.datos} fiados={fiados} ventas={ventas} cargando={cargandoPanel} error={errorPanel} />,
+    pos: <Cargable api={apiProductos}>{(prods) => <PuntoDeVenta productos={prods} ventas={ventas} alVender={vender} avisar={avisar}
+      agregarInicial={agregarInicial} alUsarInicial={() => setAgregarInicial(null)} />}</Cargable>,
     devoluciones: <Devoluciones ventas={ventas} alDevolver={devolver} alAnular={anular} avisar={avisar} />,
     facturacion: <Cargable api={apiFacturas}>{(d) => <Facturacion facturas={d} alNuevo={pronto} />}</Cargable>,
     presupuestos: <Cargable api={apiPresupuestos}>{(d) => <Presupuestos presupuestos={d} alNuevo={pronto} />}</Cargable>,
@@ -162,16 +171,16 @@ export default function App() {
   }
 
   return (
-    <div className={'app' + (menuAbierto ? ' menu-open' : '')} data-theme={tema}>
-      <Sidebar pantallas={PANTALLAS} actual={pantalla} alIr={ir} alertas={alertas} />
+    <div className="app" data-theme={tema}>
+      <Barra titulo={actual.texto} enInicio={actual.id === 'inicio'} alertas={alertas} tema={tema} alCambiarTema={cambiarTema}
+        alInicio={() => ir('inicio')} alMenu={() => setMenuAbierto(true)} alIrAlertas={() => ir('alertas')} />
       <div className="content">
-        <Topbar icono={actual.icono} titulo={actual.texto} alertas={alertas} menuAbierto={menuAbierto}
-          alAlternarMenu={() => setMenuAbierto(!menuAbierto)} alIrAlertas={() => ir('alertas')}
-          tema={tema} alCambiarTema={() => setTema(tema === 'dark' ? 'light' : 'dark')} />
         <main>{vistas[pantalla]}</main>
         {aviso && <p className="alerta aviso-fijo" role="status">{aviso}</p>}
         <footer>FerreSys · Gestión ferretera</footer>
       </div>
+      {menuAbierto && <MenuCompleto pantallas={PANTALLAS} actual={pantalla} alIr={ir} alCerrar={() => setMenuAbierto(false)}
+        tema={tema} alCambiarTema={cambiarTema} />}
     </div>
   )
 }

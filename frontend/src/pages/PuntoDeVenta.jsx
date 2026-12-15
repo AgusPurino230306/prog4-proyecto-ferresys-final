@@ -8,11 +8,15 @@ import { pesos, hoyISO } from '../utils/formato.js'
 
 const POR_TANDA = 30   // cuántos productos se muestran por vez (con miles de productos, no se dibujan todos)
 
-export default function PuntoDeVenta({ productos, ventas, alVender, avisar }) {
+export default function PuntoDeVenta({ productos, ventas, alVender, avisar, agregarInicial, alUsarInicial }) {
   const [busqueda, setBusqueda] = useState('')
   const [categoria, setCategoria] = useState('')
   const [limite, setLimite] = useState(POR_TANDA)
-  const [carrito, setCarrito] = useState({})          // { codigo: cantidad }
+  // { codigo: cantidad }. Si se eligió un artículo en el buscador del Inicio, el carrito arranca con ese artículo.
+  const [carrito, setCarrito] = useState(() => {
+    const p = productos.find((x) => x.codigo === agregarInicial)
+    return p && p.stock > 0 ? { [p.codigo]: 1 } : {}
+  })
   const [pct, setPct] = useState(0)                   // descuento en %
   const [pago, setPago] = useState('Efectivo')
   const [cliente, setCliente] = useState('')
@@ -84,6 +88,9 @@ export default function PuntoDeVenta({ productos, ventas, alVender, avisar }) {
     }
   }
   cobrarRef.current = cobrar
+
+  // El artículo elegido en el Inicio ya se cargó en el carrito: se descarta para no volver a agregarlo
+  useEffect(() => { if (agregarInicial) alUsarInicial() }, [agregarInicial, alUsarInicial])
 
   // Atajos de teclado: "/" va al buscador y F1 cobra (como en el sistema de escritorio)
   useEffect(() => {
