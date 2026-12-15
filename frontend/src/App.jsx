@@ -9,6 +9,7 @@ import Devoluciones from './pages/Devoluciones.jsx'
 import Inventario from './pages/Inventario.jsx'
 import NuevoProducto from './pages/NuevoProducto.jsx'
 import AumentoPrecios from './pages/AumentoPrecios.jsx'
+import ListasProveedores from './pages/ListasProveedores.jsx'
 import Alertas from './pages/Alertas.jsx'
 import Cierre from './pages/Cierre.jsx'
 import Facturacion from './pages/Facturacion.jsx'
@@ -34,6 +35,7 @@ const PANTALLAS = [
   { id: 'inventario', icono: 'inventario', texto: 'Inventario', grupo: 'Stock' },
   { id: 'alertas', icono: 'alertas', texto: 'Alertas de stock', grupo: 'Stock' },
   { id: 'aumento', icono: 'aumento', texto: 'Aumento de precios', grupo: 'Stock' },
+  { id: 'listas', icono: 'importar', texto: 'Listas de proveedores', grupo: 'Stock' },
   { id: 'nuevo', icono: 'nuevo', texto: 'Nuevo producto', grupo: 'Stock', oculta: true },
   { id: 'editar', icono: 'nuevo', texto: 'Editar producto', grupo: 'Stock', oculta: true },
   { id: 'cierre', icono: 'cierre', texto: 'Cierre de caja', grupo: 'Administración' },
@@ -163,6 +165,7 @@ export default function App() {
       alEditar={(codigo) => { setEditando(codigo); ir('editar') }} alEliminar={eliminar} alCambiarFoto={cambiarFoto} avisar={avisar} />}</Cargable>,
     alertas: <Cargable api={apiProductos}>{(prods) => <Alertas productos={prods} />}</Cargable>,
     aumento: <Cargable api={apiProductos}>{(prods) => <AumentoPrecios productos={prods} hayPrevio={Boolean(preciosPrevios)} alAplicar={aplicarAumento} alDeshacer={deshacerAumento} avisar={avisar} />}</Cargable>,
+    listas: <ListasProveedores avisar={avisar} alCambiarProductos={apiProductos.recargar} />,
     nuevo: <Cargable api={apiProductos}>{(prods) => <NuevoProducto key="nuevo" productos={prods} alGuardar={guardarNuevo} />}</Cargable>,
     editar: <Cargable api={apiProductos}>{(prods) => <NuevoProducto key={editando} productos={prods} inicial={prods.find((p) => p.codigo === editando)}
       alGuardar={guardarEdicion} alVolver={() => ir('inventario')} />}</Cargable>,

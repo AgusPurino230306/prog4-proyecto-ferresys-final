@@ -2,8 +2,8 @@ import { useState } from 'react'
 import CampoFormulario from '../components/CampoFormulario.jsx'
 import CampoFoto from '../components/CampoFoto.jsx'
 import MensajeError from '../components/MensajeError.jsx'
+import { CATEGORIAS } from '../utils/categorias.js'
 
-const CATEGORIAS = ['Herramientas manuales', 'Herramientas eléctricas', 'Fijaciones', 'Pinturas', 'Plomería', 'Electricidad', 'Adhesivos', 'Seguridad', 'Jardín', 'Cerrajería']
 const CAMPOS = [
   { id: 'codigo', etiqueta: 'Código', placeholder: 'TOR-001', autoComplete: 'off' },
   { id: 'nombre', etiqueta: 'Nombre', placeholder: 'Tornillo hexagonal 6mm' },

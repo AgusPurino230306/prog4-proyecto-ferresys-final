@@ -99,6 +99,7 @@ graph TD
 | `EncabezadoPagina` | `titulo`, `subtitulo`, `boton`, `alClick` | Pantallas nuevas |
 | `Barra` | `titulo`, `enInicio`, `alertas`, `alMenu`, `alInicio` | Barra superior de todas las pantallas |
 | `MenuCompleto` | `pantallas`, `actual`, `alIr`, `alCerrar` | Menú a pantalla completa (marca la pantalla actual) |
+| `ListasProveedores` | `avisar`, `alCambiarProductos` | Pantalla de carga de listas CSV: pasos proveedor → columnas → vista previa → cargar, e historial con deshacer. Usa `api/importaciones.js` y, al cargar o deshacer, pide recargar los productos |
 | `EtiquetaPrecio` | `producto`, `alElegir` | Resultados del buscador del Inicio (etiqueta de góndola) |
 | `Cajonera` | `categorias`, `alElegir` | Cajones de stock por categoría en el Inicio |
 | `Dona` / `GraficoArea` | `datos` | Gráficos del Resumen |

@@ -23,6 +23,7 @@ Para la encargada o el cajero de una ferretería chica: personas que necesitan r
 - **Inicio de mostrador:** un buscador grande (código o nombre + Enter lleva el artículo al carrito), botones grandes con las acciones del día, "cómo viene el día" y los **cajones de stock** por categoría.
 - **Gestión de productos (la entidad principal):** alta, listado, edición y baja, con búsqueda, filtro por categoría, validación de cada campo y confirmación antes de eliminar.
 - **Punto de venta:** carrito, descuentos, medios de pago, fiado y ticket imprimible. Al cobrar, el stock se descuenta en el servidor.
+- **Listas de proveedores (CSV):** cada proveedor manda su lista de precios con un formato distinto. Se le "enseña" al sistema una sola vez qué columna es el código, el nombre y el precio; después, cada lista nueva muestra **antes de cargar** qué artículos son nuevos, qué precios cambian (y avisa si alguno cambia 40 % o más, por si falta un cero) y qué filas tienen problemas. Cada carga se puede **deshacer**.
 - **Alertas de stock, aumento masivo de precios, devoluciones, cierre de caja** y un **resumen con gráficos**.
 
 ### Diseño: "Mostrador primero"
@@ -75,7 +76,8 @@ Si la cambiás, detené y volvé a ejecutar `npm run dev` en el frontend para qu
 | Dónde | Comando | Para qué |
 |---|---|---|
 | backend | `npm start` | Inicia la API sin reinicio automático (producción) |
-| backend | `npm run reiniciar-datos` | Vuelve `productos.json` a los datos de ejemplo (antes de una demo) |
+| backend | `npm run reiniciar-datos` | Vuelve productos, proveedores e historial de listas a los datos de ejemplo (antes de una demo) |
+| backend | `npm test` | Pruebas automáticas de la lectura de listas CSV (`node --test`, sin instalar nada más) |
 | backend | `PORT=4000 npm run dev` | Usa otro puerto (en PowerShell: `$env:PORT=4000; npm run dev`) |
 | frontend | `npm run build` | Genera la versión de producción en `frontend/dist/` |
 
@@ -91,6 +93,7 @@ Si la cambiás, detené y volvé a ejecutar `npm run dev` en el frontend para qu
 | **Punto de venta** | Carrito, cobro, ticket | `PATCH /api/productos/stock` |
 | **Alertas de stock** | Artículos bajo el mínimo y cuánto reponer | `GET /api/productos` |
 | **Aumento de precios** | Aumento por categoría con vista previa y "volver al precio anterior" | `PATCH /api/productos/precios` |
+| **Listas de proveedores** | Subir el CSV de un proveedor, elegir las columnas, revisar qué cambia, cargar y deshacer | `/api/importaciones/...` |
 | Devoluciones, Cierre de caja, Resumen, Facturación, Presupuestos, Fiados, Empleados | Pantallas de apoyo del negocio | — / `PATCH .../stock` |
 
 ## Capturas
@@ -104,6 +107,7 @@ Escritorio y móvil de cada pantalla (carpeta [`capturas/`](capturas/)):
 | Nuevo producto | ![Formulario en escritorio](capturas/nuevo-escritorio.png) | ![Formulario en móvil](capturas/nuevo-movil.png) |
 | Punto de venta | ![Punto de venta en escritorio](capturas/venta-escritorio.png) | ![Punto de venta en móvil](capturas/venta-movil.png) |
 | Alertas de stock | ![Alertas en escritorio](capturas/alertas-escritorio.png) | ![Alertas en móvil](capturas/alertas-movil.png) |
+| Listas de proveedores | ![Listas en escritorio](capturas/listas-escritorio.png) | ![Listas en móvil](capturas/listas-movil.png) |
 | Menú | ![Menú en escritorio](capturas/menu-escritorio.png) | ![Menú en móvil](capturas/menu-movil.png) |
 
 Pruebas de la API (Thunder Client), incluidos los errores:
@@ -158,6 +162,30 @@ Pruebas de la API (Thunder Client), incluidos los errores:
 | `GET /api/productos?bajoStock=true` | Solo los productos por debajo de su stock mínimo |
 | `GET /api/productos?categoria=plomeria&bajoStock=true` | Combinados |
 
+### Listas de proveedores: `/api/importaciones`
+
+Segundo recurso de la API. Los proveedores y su forma de leer la lista se guardan en `proveedores.json`; cada lista cargada queda en `importaciones.json` (con el precio anterior de cada artículo, para poder deshacerla). En los pedidos que llevan **el archivo**, el cuerpo es el CSV tal cual (`Content-Type: application/octet-stream`), no JSON.
+
+| Método | Ruta | Qué hace | Respuesta exitosa | Errores | Pantalla / acción del usuario |
+|---|---|---|---|---|---|
+| `GET` | `/api/importaciones/proveedores` | Proveedores con su perfil y la fecha de su última lista | `200` con un array | — | Abrir Listas de proveedores |
+| `POST` | `/api/importaciones/proveedores` | Crea un proveedor con su perfil (qué columna es cada dato, margen, categoría) | `201` | `400` datos inválidos o nombre/prefijo repetido | "Guardar y ver qué cambia" con proveedor nuevo |
+| `PUT` | `/api/importaciones/proveedores/:id` | Cambia el perfil de un proveedor | `200` | `400`, `404` | "Cambiar cómo se lee" |
+| `DELETE` | `/api/importaciones/proveedores/:id` | Elimina un proveedor (sus artículos quedan) | `204` | `404` | — |
+| `POST` | `/api/importaciones/leer` | **Archivo** → primeras 15 filas, separador detectado y cantidad de columnas | `200` | `400` sin archivo | Elegir el archivo |
+| `POST` | `/api/importaciones/vista-previa?proveedor=1` | **Archivo** → nuevos, cambios de precio, sin cambio y filas con error. **No guarda nada** | `200` | `400`, `404` | Paso "Revisá antes de cargar" |
+| `POST` | `/api/importaciones?proveedor=1&archivo=lista.csv` | **Archivo** → carga la lista (todo o nada) | `201` con el resumen | `400` nada para cargar, `404` | "Cargar N cambios" |
+| `GET` | `/api/importaciones` | Historial de las últimas 50 listas cargadas | `200` con un array | — | Tabla "Listas cargadas" |
+| `POST` | `/api/importaciones/:id/deshacer` | Revierte una carga: solo los artículos que nadie modificó después | `200` `{ revertidos, omitidos }` | `400` ya deshecha, `404` | **Deshacer** (con confirmación) |
+
+**Cómo se lee cada lista** (`backend/src/importacion/`):
+- `csv.js`: lector de CSV propio. Respeta comillas (`"Pinza 8"" aislada"`, `"a;b"`), saltos de línea de Windows y detecta solo el separador (`;`, `,` o tabulación) y la codificación (UTF-8 o la de Excel en Windows, para que las ñ y los acentos se vean bien).
+- `numero.js`: entiende `$ 1.234,56`, `1234.5`, `1,234.56` y `u$s 12,50`.
+- `perfil.js`: aplica el perfil del proveedor fila por fila: saltea títulos y subtotales, aplica el margen y explica el motivo de cada fila que no se puede cargar.
+- `analisis.js`: compara con `productos.json` y marca como sospechoso todo cambio de 40 % o más.
+
+Para probarlo hay una lista de ejemplo en [`ejemplos/lista-distribuidora-norte.csv`](ejemplos/lista-distribuidora-norte.csv), exportada como lo hace Excel: títulos arriba, rubros intercalados, un precio "consultar" y un error de tipeo en el taladro (falta un cero). Perfil para esa lista: primera fila **4**, código **A**, nombre **B**, precio **D**, margen **55 %** y prefijo vacío (los códigos ya son los del inventario).
+
 **Formato de los errores.** Todas las respuestas de error son JSON y tienen la misma forma:
 
 ```json
@@ -178,7 +206,7 @@ Cuando falla una validación, además se indica el problema de cada campo (el fo
 | `200` / `201` / `204` | Lectura o modificación correcta / producto creado / producto eliminado |
 | `400` | Datos inválidos, código repetido, stock insuficiente o cuerpo que no es JSON |
 | `404` | El producto no existe o la ruta no existe |
-| `413` | Datos demasiado grandes (más de 1 MB, por ejemplo una foto enorme) |
+| `413` | Datos demasiado grandes (más de 1 MB, por ejemplo una foto enorme; o una lista de más de 10 MB) |
 | `500` | Error inesperado del servidor (el detalle queda solo en la consola del servidor) |
 
 ### Ejemplos para probar (Thunder Client / Postman)
@@ -217,30 +245,37 @@ backend/
 ├── src/
 │   ├── index.js                       Crea la app, registra middlewares y rutas, y escucha en PORT
 │   ├── routes/
-│   │   └── productos.routes.js        express.Router() con las rutas de /api/productos
+│   │   ├── productos.routes.js        express.Router() con las rutas de /api/productos
+│   │   └── importaciones.routes.js    Rutas de /api/importaciones (listas de proveedores)
 │   ├── controllers/
 │   │   ├── productos.controller.js    Lógica de cada operación (listar, crear, modificar...)
-│   │   └── productos.validacion.js    Reglas de un producto válido (para POST y PUT)
+│   │   ├── productos.validacion.js    Reglas de un producto válido (para POST y PUT)
+│   │   └── importaciones.controller.js Proveedores, vista previa, carga y deshacer de listas
+│   ├── importacion/                   Lectura de CSV: csv.js, numero.js, perfil.js, analisis.js
 │   ├── middlewares/
 │   │   ├── registro.js                Middleware propio: hora, método, ruta, código y duración
 │   │   ├── noEncontrada.js            404 en JSON para rutas inexistentes
 │   │   └── errores.js                 Manejo de errores centralizado (err, req, res, next) + clase ErrorApi
 │   └── data/
 │       ├── productos.json             Los datos (los lee y escribe la API)
-│       ├── productos.inicial.json     Copia de los datos de ejemplo
-│       ├── productosArchivo.js        Lee y escribe productos.json con fs/promises
+│       ├── proveedores.json           Proveedores y cómo leer su lista
+│       ├── importaciones.json         Historial de listas cargadas (para deshacer)
+│       ├── *.inicial.json             Copia de los datos de ejemplo
+│       ├── archivoJson.js             Lee y escribe cualquier archivo de datos con fs/promises, de a un cambio por vez
+│       ├── productosArchivo.js        Funciones para productos.json
 │       └── reiniciar.js               Script de "npm run reiniciar-datos"
+├── test/                              Pruebas con node:test (npm test)
 ├── .gitignore
-└── package.json                       "type": "module", scripts dev y start
+└── package.json                       "type": "module", scripts dev, start y test
 ```
 
 - **Módulos ES:** `"type": "module"` en el `package.json` e `import` / `export` en todo el código.
 - **Puerto configurable:** `const PORT = process.env.PORT ?? 3000`.
 - **Rutas y controladores separados:** las rutas solo dicen *qué función atiende cada pedido*; la lógica está en el controlador.
-- **Persistencia en archivo JSON:** `productosArchivo.js` usa `readFile` y `writeFile` de `node:fs/promises`. Los cambios quedan en `productos.json` y siguen ahí al reiniciar el servidor.
-  - Las modificaciones se hacen **de a una, en fila**: si llegan dos ventas al mismo tiempo, la segunda espera a que termine la primera, así no se pisan al escribir el archivo.
+- **Persistencia en archivos JSON:** `archivoJson.js` usa `readFile` y `writeFile` de `node:fs/promises`. Los cambios quedan en `productos.json` y siguen ahí al reiniciar el servidor.
+  - Las modificaciones se hacen **de a una, en fila** (una sola fila para todos los archivos): si llegan dos ventas al mismo tiempo, o una venta mientras se carga una lista de precios, la segunda espera a que termine la primera, así no se pisan.
   - Se escribe primero un archivo temporal y después se renombra, para que `productos.json` nunca quede escrito por la mitad.
-- Solo usa **Express** y **cors** (más los módulos propios de Node). No hay generadores ni librerías que armen la API.
+- Solo usa **Express** y **cors** (más los módulos propios de Node). El archivo CSV se recibe con `express.raw` (incluido en Express). No hay generadores ni librerías que armen la API.
 
 ## Validación y códigos de estado
 
@@ -288,8 +323,8 @@ En `index.js`, en este orden:
 | Navegación consistente | La misma barra superior en todas las pantallas indica dónde está el usuario (`FerreSys / Inventario`); el menú marca la pantalla actual |
 | Gestión completa de la entidad | Productos: alta (Nuevo producto), listado (Inventario), edición (Editar) y baja (Eliminar) |
 | Búsqueda o filtro | Búsqueda por nombre o código y filtro por categoría (en la interfaz y en la API con `?q=` y `?categoria=`) |
-| Formularios validados | Campos obligatorios y formatos, con el error junto a cada campo; el servidor vuelve a validar |
-| Respuesta a cada acción | Mensaje al guardar (recién cuando la API respondió bien), confirmación antes de eliminar y mensaje de listado vacío |
+| Formularios validados | Campos obligatorios y formatos, con el error junto a cada campo (producto y proveedor); el servidor vuelve a validar |
+| Respuesta a cada acción | Mensaje al guardar (recién cuando la API respondió bien), confirmación antes de eliminar o de deshacer una lista, vista previa antes de cargar una lista y mensaje de listado vacío |
 | Estados de carga y error | "Cargando…" mientras llegan los datos; si la API no responde, mensaje claro con botón **Reintentar** |
 | Diseño responsive | Probado en 375 px (móvil) y escritorio; las tablas se convierten en tarjetas en el celular |
 | Accesibilidad básica | Etiquetas semánticas, `alt` en las imágenes, `label` en los campos, foco visible amarillo, uso con teclado (atajos `/` y F1 en el punto de venta) |
@@ -298,7 +333,7 @@ En `index.js`, en este orden:
 | Documentación | Este README |
 
 ## Lo que no se incluye (y por qué)
-Como indica la consigna, no hay **inicio de sesión** ni **base de datos**: los productos se guardan en `backend/src/data/productos.json` y la aplicación se ejecuta en la computadora. Las ventas y los fiados se guardan en el navegador (`localStorage`).
+Como indica la consigna, no hay **inicio de sesión** ni **base de datos**: los productos, los proveedores y el historial de listas se guardan en archivos JSON dentro de `backend/src/data/` y la aplicación se ejecuta en la computadora. Las ventas y los fiados se guardan en el navegador (`localStorage`).
 
 ## Correcciones aplicadas
 _Completar con las devoluciones recibidas en cada etapa y qué se cambió._ Cambios de la entrega final:
@@ -307,3 +342,4 @@ _Completar con las devoluciones recibidas en cada etapa y qué se cambió._ Camb
 - El menú lateral se reemplazó por una barra superior y un menú a pantalla completa, más cómodos en el celular.
 - En el Inventario, **Editar** y **Eliminar** quedaron siempre a la vista (antes había que desplazar la tabla hacia el costado).
 - Los cuadros de confirmación ahora aparecen centrados en la pantalla.
+- Se sumó la **carga de listas de proveedores en CSV**, que antes solo existía en la versión con base de datos, adaptada para guardar en archivos JSON.
