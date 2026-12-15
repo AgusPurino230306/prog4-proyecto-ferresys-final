@@ -22,7 +22,8 @@ Para la encargada o el cajero de una ferretería chica: personas que necesitan r
 ### Qué hace
 - **Inicio de mostrador:** un buscador grande (código o nombre + Enter lleva el artículo al carrito), botones grandes con las acciones del día, "cómo viene el día" y los **cajones de stock** por categoría.
 - **Gestión de productos (la entidad principal):** alta, listado, edición y baja, con búsqueda, filtro por categoría, validación de cada campo y confirmación antes de eliminar.
-- **Punto de venta:** carrito, descuentos, medios de pago, fiado y ticket imprimible. Al cobrar, el stock se descuenta en el servidor.
+- **Punto de venta:** carrito, descuentos, medios de pago, fiado y ticket imprimible. Al cobrar, el servidor guarda la venta y descuenta el stock en el mismo paso; las devoluciones y anulaciones también pasan por la API.
+- **Recepción de mercadería:** cuando llega un pedido se buscan los artículos, se indica cuántos llegaron y se suman al stock (con un botón que agrega los faltantes con la cantidad sugerida).
 - **Listas de proveedores (CSV):** cada proveedor manda su lista de precios con un formato distinto. Se le "enseña" al sistema una sola vez qué columna es el código, el nombre y el precio; después, cada lista nueva muestra **antes de cargar** qué artículos son nuevos, qué precios cambian (y avisa si alguno cambia 40 % o más, por si falta un cero) y qué filas tienen problemas. Cada carga se puede **deshacer**.
 - **Alertas de stock, aumento masivo de precios, devoluciones, cierre de caja** y un **resumen con gráficos**.
 
@@ -76,8 +77,10 @@ Si la cambiás, detené y volvé a ejecutar `npm run dev` en el frontend para qu
 | Dónde | Comando | Para qué |
 |---|---|---|
 | backend | `npm start` | Inicia la API sin reinicio automático (producción) |
-| backend | `npm run reiniciar-datos` | Vuelve productos, proveedores e historial de listas a los datos de ejemplo (antes de una demo) |
-| backend | `npm test` | Pruebas automáticas de la lectura de listas CSV (`node --test`, sin instalar nada más) |
+| backend | `npm run reiniciar-datos` | Vuelve productos, ventas, proveedores e historial de listas a los datos de ejemplo (antes de una demo) |
+| backend | `npm test` | 19 pruebas automáticas: endpoints de productos y ventas (con un servidor de prueba y datos en una carpeta temporal) y lectura de listas CSV. Usa `node --test`, sin instalar nada más |
+
+> **Los datos no se suben a GitHub.** Al iniciar, el servidor crea `productos.json`, `ventas.json`, etc. copiando los archivos de ejemplo (`*.inicial.json`). Esos archivos "vivos" están en el `.gitignore`: lo que cargues probando (por ejemplo, una lista real de un proveedor) queda solo en tu computadora.
 | backend | `PORT=4000 npm run dev` | Usa otro puerto (en PowerShell: `$env:PORT=4000; npm run dev`) |
 | frontend | `npm run build` | Genera la versión de producción en `frontend/dist/` |
 
@@ -90,13 +93,14 @@ Si la cambiás, detené y volvé a ejecutar `npm run dev` en el frontend para qu
 | **Inicio** | Buscar un artículo y llevarlo al carrito, acceder a cada acción, ver el resumen del día y los cajones de stock | `GET /api/productos` |
 | **Inventario** | Listado con búsqueda y filtro por categoría; **Editar** y **Eliminar** (con confirmación); cambiar la foto; exportar CSV | `GET`, `PUT`, `DELETE` |
 | **Nuevo / Editar producto** | Formulario controlado con validación junto a cada campo | `POST`, `PUT` |
-| **Punto de venta** | Carrito, cobro, ticket | `PATCH /api/productos/stock` |
+| **Punto de venta** | Carrito, cobro, ticket | `POST /api/ventas` |
 | **Alertas de stock** | Artículos bajo el mínimo y cuánto reponer | `GET /api/productos` |
 | **Aumento de precios** | Aumento por categoría con vista previa y "volver al precio anterior" | `PATCH /api/productos/precios` |
 | **Listas de proveedores** | Subir el CSV de un proveedor, elegir las columnas, revisar qué cambia, cargar y deshacer | `/api/importaciones/...` |
 | **Libreta de fiados** | Anotar una deuda y registrar pagos (con validación; un pago no puede superar la deuda) | — (navegador) |
 | **Cierre de caja** | Cierre en vivo por medio de pago; **Cerrar la caja**: se cuenta el efectivo y se calcula la diferencia | — (navegador) |
-| Devoluciones | Devolver artículos o anular una venta | `PATCH /api/productos/stock` |
+| Devoluciones | Devolver artículos o anular una venta (con confirmación) | `GET /api/ventas`, `POST /api/ventas/:id/devolucion`, `POST /api/ventas/:id/anular` |
+| **Recepción de mercadería** | Sumar al stock lo que llegó; avisa qué artículos están bajo el mínimo | `PATCH /api/productos/stock` |
 | Resumen, Facturación, Presupuestos, Empleados | Consulta (datos de ejemplo) | — |
 
 ## Capturas
@@ -152,9 +156,27 @@ Pruebas de la API (Thunder Client), incluidos los errores:
 | `POST` | `/api/productos` | Crea un producto. | `201` con el producto creado | `400` datos inválidos o código repetido | Nuevo producto → "Guardar producto" |
 | `PUT` | `/api/productos/:codigo` | Modifica un producto (reemplaza sus datos). | `200` con el producto modificado | `400`, `404` | Inventario → **Editar** → "Guardar cambios"; tocar la miniatura para cambiar la foto |
 | `DELETE` | `/api/productos/:codigo` | Elimina un producto. | `204` sin contenido | `404` | Inventario → **Eliminar** (con confirmación) |
-| `PATCH` | `/api/productos/stock` | Suma o resta stock a varios productos a la vez (todo o nada). | `200` con los productos modificados | `400` sin stock suficiente, `404` | Punto de venta → **Cobrar**; Devoluciones → devolver o **anular** |
+| `PATCH` | `/api/productos/stock` | Suma o resta stock a varios productos a la vez (todo o nada). | `200` con los productos modificados | `400` sin stock suficiente, `404` | Recepción de mercadería → **Ingresar al stock** |
 | `PATCH` | `/api/productos/precios` | Cambia el precio de varios productos a la vez. | `200` con los productos modificados | `400`, `404` | Aumento de precios → **Aplicar** / "Volver al precio anterior" |
 | `GET` | `/api/salud` | Indica si el servidor está encendido. | `200` `{"estado":"ok"}` | — | Comprobar la instalación |
+
+### Ventas: `/api/ventas`
+
+Cada operación cambia **dos archivos** (`ventas.json` y el stock en `productos.json`) dentro de la misma tarea de la fila: la venta y el stock nunca quedan desparejos. El **precio lo pone el servidor** (el de `productos.json`), no el que mande el navegador.
+
+| Método | Ruta | Qué hace | Respuesta exitosa | Errores | Pantalla / acción del usuario |
+|---|---|---|---|---|---|
+| `GET` | `/api/ventas` | Todas las ventas | `200` con un array | — | Devoluciones, Cierre de caja, Resumen, Inicio |
+| `GET` | `/api/ventas/:id` | Una venta (`T-00001`) | `200` | `404` | — |
+| `POST` | `/api/ventas` | Registra la venta y descuenta el stock | `201` con `{ venta, productos }` | `400` datos inválidos, sin stock o fiado sin cliente; `404` producto inexistente | Punto de venta → **Cobrar** |
+| `POST` | `/api/ventas/:id/devolucion` | Devuelve algunas unidades al stock | `200` con `{ venta, productos, monto }` | `400` más de lo vendido o venta anulada, `404` | Devoluciones → **Confirmar devolución** |
+| `POST` | `/api/ventas/:id/anular` | Anula la venta: todo lo pendiente vuelve al stock | `200` con `{ venta, productos, restante }` | `400` ya anulada, `404` | Devoluciones → **Anular venta** (con confirmación) |
+
+Ejemplo de `POST /api/ventas`:
+
+```json
+{ "items": [{ "codigo": "HEM-001", "cant": 2 }], "pago": "Efectivo", "descuento": 10, "cliente": "" }
+```
 
 **Filtros y búsqueda (query string)** — se pueden combinar:
 
@@ -227,10 +249,10 @@ Cuando falla una validación, además se indica el problema de cada campo (el fo
 }
 ```
 
-`PATCH http://localhost:3000/api/productos/stock` (venta de 2 martillos):
+`PATCH http://localhost:3000/api/productos/stock` (llegaron 2 martillos; con números negativos, salen del stock):
 
 ```json
-{ "movimientos": [ { "codigo": "HEM-001", "cantidad": -2 } ] }
+{ "movimientos": [ { "codigo": "HEM-001", "cantidad": 2 } ] }
 ```
 
 `PATCH http://localhost:3000/api/productos/precios`:
@@ -246,13 +268,16 @@ Cuando falla una validación, además se indica el problema de cada campo (el fo
 ```
 backend/
 ├── src/
-│   ├── index.js                       Crea la app, registra middlewares y rutas, y escucha en PORT
+│   ├── index.js                       Prepara los archivos de datos y pone la app a escuchar en PORT
+│   ├── app.js                         crearApp(): registra middlewares y rutas (la usan index.js y las pruebas)
 │   ├── routes/
 │   │   ├── productos.routes.js        express.Router() con las rutas de /api/productos
+│   │   ├── ventas.routes.js           Rutas de /api/ventas
 │   │   └── importaciones.routes.js    Rutas de /api/importaciones (listas de proveedores)
 │   ├── controllers/
 │   │   ├── productos.controller.js    Lógica de cada operación (listar, crear, modificar...)
 │   │   ├── productos.validacion.js    Reglas de un producto válido (para POST y PUT)
+│   │   ├── ventas.controller.js       Cobrar, devolver y anular (venta + stock en un solo paso)
 │   │   └── importaciones.controller.js Proveedores, vista previa, carga y deshacer de listas
 │   ├── importacion/                   Lectura de CSV: csv.js, numero.js, perfil.js, analisis.js
 │   ├── middlewares/
@@ -260,20 +285,19 @@ backend/
 │   │   ├── noEncontrada.js            404 en JSON para rutas inexistentes
 │   │   └── errores.js                 Manejo de errores centralizado (err, req, res, next) + clase ErrorApi
 │   └── data/
-│       ├── productos.json             Los datos (los lee y escribe la API)
-│       ├── proveedores.json           Proveedores y cómo leer su lista
-│       ├── importaciones.json         Historial de listas cargadas (para deshacer)
-│       ├── *.inicial.json             Copia de los datos de ejemplo
-│       ├── archivoJson.js             Lee y escribe cualquier archivo de datos con fs/promises, de a un cambio por vez
+│       ├── *.inicial.json             Datos de ejemplo (se suben a GitHub)
+│       ├── productos.json, ventas.json, proveedores.json, importaciones.json
+│       │                              Datos "vivos": se crean solos desde los de ejemplo y no se suben (.gitignore)
+│       ├── archivoJson.js             Crea, lee y escribe los archivos de datos con fs/promises, de a un cambio por vez
 │       ├── productosArchivo.js        Funciones para productos.json
 │       └── reiniciar.js               Script de "npm run reiniciar-datos"
-├── test/                              Pruebas con node:test (npm test)
+├── test/                              Pruebas con node:test (npm test): api.test.js, importacion y CSV
 ├── .gitignore
 └── package.json                       "type": "module", scripts dev, start y test
 ```
 
 - **Módulos ES:** `"type": "module"` en el `package.json` e `import` / `export` en todo el código.
-- **Puerto configurable:** `const PORT = process.env.PORT ?? 3000`.
+- **Puerto configurable:** `const PORT = process.env.PORT ?? 3000`. La carpeta de datos también: `DATOS_DIR` (las pruebas la usan para trabajar sobre una copia).
 - **Rutas y controladores separados:** las rutas solo dicen *qué función atiende cada pedido*; la lógica está en el controlador.
 - **Persistencia en archivos JSON:** `archivoJson.js` usa `readFile` y `writeFile` de `node:fs/promises`. Los cambios quedan en `productos.json` y siguen ahí al reiniciar el servidor.
   - Las modificaciones se hacen **de a una, en fila** (una sola fila para todos los archivos): si llegan dos ventas al mismo tiempo, o una venta mientras se carga una lista de precios, la segunda espera a que termine la primera, así no se pisan.
@@ -285,7 +309,7 @@ backend/
 - Los cinco endpoints CRUD de la tabla, con `200`, `201`, `204`, `400` y `404`.
 - **Validación** en `POST` y `PUT`: campos obligatorios, tipos correctos (por ejemplo, `"stock": "5"` como texto es un `400`) y reglas del negocio (precio ≥ costo, código sin repetir).
 - **Extra:** filtros por categoría y por stock bajo, y búsqueda por texto, con query string. Además, dos operaciones de varios productos a la vez (`/stock` y `/precios`) para que la venta y el aumento de precios también queden guardados en el servidor.
-- `PATCH /stock` es **todo o nada**: si en una venta un artículo no tiene stock suficiente, no se descuenta ninguno y la venta no se registra.
+- `POST /api/ventas` y `PATCH /stock` son **todo o nada**: si en una venta un artículo no tiene stock suficiente, no se descuenta ninguno y la venta no se registra.
 
 ## Middlewares
 
@@ -311,9 +335,9 @@ En `index.js`, en este orden:
 
 1. La cajera abre el **Punto de venta**: React pide `GET /api/productos` y muestra los artículos con su stock real.
 2. Agrega 2 martillos al carrito y toca **Cobrar (F1)**.
-3. El frontend envía `PATCH /api/productos/stock` con `{ "movimientos": [{ "codigo": "HEM-001", "cantidad": -2 }] }`.
-4. El backend valida, descuenta el stock y guarda `productos.json` (en la consola: `PATCH /api/productos/stock → 200`).
-5. La API devuelve el producto con su stock nuevo (18 → 16); React actualiza la lista, muestra el ticket y, si el stock quedó debajo del mínimo, aparece en Alertas.
+3. El frontend envía `POST /api/ventas` con `{ "items": [{ "codigo": "HEM-001", "cant": 2 }], "pago": "Efectivo", "descuento": 0 }`.
+4. El backend valida, toma el precio de `productos.json`, descuenta el stock, numera la venta (`T-00001`) y guarda `productos.json` y `ventas.json` en el mismo paso (en la consola: `POST /api/ventas → 201`).
+5. La API devuelve la venta y el producto con su stock nuevo (18 → 16); React muestra el ticket con el número que puso el servidor y actualiza el stock; si quedó debajo del mínimo, aparece en Alertas.
 6. Si no hubiera stock suficiente, la API responde `400` con el motivo, la venta no se registra y el mensaje se ve en pantalla.
 
 ---
@@ -324,7 +348,7 @@ En `index.js`, en este orden:
 |---|---|
 | Pantalla de inicio | Explica qué es FerreSys y para quién es, y lleva a la acción principal (**Vender**, buscador grande) |
 | Navegación consistente | La misma barra superior en todas las pantallas indica dónde está el usuario (`FerreSys / Inventario`); el menú marca la pantalla actual. Cada pantalla tiene su dirección (`#/inventario`, `#/editar/HEM-001`): funcionan el botón **atrás** del navegador y del celular, recargar la página y compartir el enlace, y el título de la pestaña cambia con la pantalla |
-| Gestión completa de la entidad | Productos: alta (Nuevo producto), listado (Inventario), edición (Editar) y baja (Eliminar) |
+| Gestión completa de la entidad | Productos: alta (Nuevo producto), listado (Inventario), edición (Editar) y baja (Eliminar). Además, las ventas se registran, devuelven y anulan en la API |
 | Búsqueda o filtro | Búsqueda por nombre o código y filtro por categoría (en la interfaz y en la API con `?q=` y `?categoria=`) |
 | Formularios validados | Campos obligatorios y formatos, con el error junto a cada campo (producto y proveedor); el servidor vuelve a validar |
 | Respuesta a cada acción | Mensaje al guardar (recién cuando la API respondió bien), confirmación antes de eliminar o de deshacer una lista, vista previa antes de cargar una lista y mensaje de listado vacío |
@@ -336,7 +360,7 @@ En `index.js`, en este orden:
 | Documentación | Este README |
 
 ## Lo que no se incluye (y por qué)
-Como indica la consigna, no hay **inicio de sesión** ni **base de datos**: los productos, los proveedores y el historial de listas se guardan en archivos JSON dentro de `backend/src/data/` y la aplicación se ejecuta en la computadora. Las ventas, los movimientos de fiados y los cierres de caja se guardan en el navegador (`localStorage`). Facturación, Presupuestos y Empleados son pantallas de consulta con datos de ejemplo.
+Como indica la consigna, no hay **inicio de sesión** ni **base de datos**: los productos, los proveedores y el historial de listas se guardan en archivos JSON dentro de `backend/src/data/` y la aplicación se ejecuta en la computadora. Las ventas también se guardan en el servidor (`ventas.json`). Los movimientos de fiados y los cierres de caja se guardan en el navegador (`localStorage`). Facturación, Presupuestos y Empleados son pantallas de consulta con datos de ejemplo.
 
 ## Correcciones aplicadas
 _Completar con las devoluciones recibidas en cada etapa y qué se cambió._ Cambios de la entrega final:
@@ -347,4 +371,7 @@ _Completar con las devoluciones recibidas en cada etapa y qué se cambió._ Camb
 - Los cuadros de confirmación ahora aparecen centrados en la pantalla.
 - Los botones que decían "se habilitará en la próxima versión" se resolvieron: **Nueva deuda** y **Registrar pago** en la libreta de fiados y **Cerrar la caja** ahora funcionan; Facturación, Presupuestos y Empleados quedaron como pantallas de consulta.
 - Cada pantalla tiene su propia dirección, así que el botón **atrás** del celular vuelve a la pantalla anterior en lugar de salir de la aplicación.
+- Las **ventas pasaron al servidor**: antes quedaban en el navegador y en otra computadora el Resumen y el Cierre aparecían vacíos.
+- Nueva pantalla de **Recepción de mercadería**, que completa el circuito lista de proveedor → recepción → venta.
+- **Pruebas automáticas de la API** (`npm test`) y los datos de prueba ya no se suben a GitHub.
 - Se sumó la **carga de listas de proveedores en CSV**, que antes solo existía en la versión con base de datos, adaptada para guardar en archivos JSON.
