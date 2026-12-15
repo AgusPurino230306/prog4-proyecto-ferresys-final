@@ -1,8 +1,6 @@
-import { copyFile } from 'node:fs/promises';
+import { prepararDatos, NOMBRES } from './archivoJson.js';
 
-// Vuelve los datos a los de ejemplo (útil antes de una demostración).
+// Vuelve los datos a los de ejemplo (útil antes de una demostración o antes de hacer un commit).
 // Uso:  npm run reiniciar-datos
-for (const nombre of ['productos', 'proveedores', 'importaciones']) {
-  await copyFile(new URL(`./${nombre}.inicial.json`, import.meta.url), new URL(`./${nombre}.json`, import.meta.url));
-}
-console.log('Listo: productos, proveedores e importaciones volvieron a los datos iniciales.');
+await prepararDatos({ reiniciar: true });
+console.log(`Listo: ${NOMBRES.join(', ')} volvieron a los datos de ejemplo.`);

@@ -1,3 +1,8 @@
 node_modules/
 .env
 src/data/*.tmp
+
+# Datos "vivos": se crean solos desde los *.inicial.json al iniciar el servidor.
+# No se suben para que nunca viaje a GitHub una lista de precios real o datos de prueba.
+src/data/*.json
+!src/data/*.inicial.json
