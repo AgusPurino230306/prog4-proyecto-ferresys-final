@@ -121,7 +121,7 @@ Si la cambiás, detené y volvé a ejecutar `npm run dev` en el frontend para qu
 | **Aumento de precios** | Aumento por categoría con vista previa y "volver al precio anterior" | `PATCH /api/productos/precios` |
 | **Listas de proveedores** | Subir el CSV de un proveedor, elegir las columnas, revisar qué cambia, cargar y deshacer | `/api/importaciones/...` |
 | **Libreta de fiados** | Anotar una deuda y registrar pagos (con validación; un pago no puede superar la deuda) | — (navegador) |
-| **Cierre de caja** | Cierre en vivo por medio de pago; **Cerrar la caja**: se cuenta el efectivo y se calcula la diferencia | — (navegador) |
+| **Cierre de caja** | Cierre en vivo por medio de pago; **Cerrar la caja** por turno: se cuenta el efectivo y se calcula la diferencia | `GET /api/ventas` (los cierres se guardan en el navegador) |
 | Devoluciones | Devolver artículos o anular una venta (con confirmación) | `GET /api/ventas`, `POST /api/ventas/:id/devolucion`, `POST /api/ventas/:id/anular` |
 | **Recepción de mercadería** | Sumar al stock lo que llegó; avisa qué artículos están bajo el mínimo | `PATCH /api/productos/stock` |
 | Resumen, Facturación, Presupuestos, Empleados | Consulta (datos de ejemplo) | — |
@@ -193,7 +193,7 @@ Cada operación cambia **dos archivos** (`ventas.json` y el stock en `productos.
 | `GET` | `/api/ventas/:id` | Una venta (`T-00001`) | `200` | `404` | — |
 | `POST` | `/api/ventas` | Registra la venta y descuenta el stock | `201` con `{ venta, productos }` | `400` datos inválidos, sin stock o fiado sin cliente; `404` producto inexistente | Punto de venta → **Cobrar** |
 | `POST` | `/api/ventas/:id/devolucion` | Devuelve algunas unidades al stock | `200` con `{ venta, productos, monto }` | `400` más de lo vendido o venta anulada, `404` | Devoluciones → **Confirmar devolución** |
-| `POST` | `/api/ventas/:id/anular` | Anula la venta: todo lo pendiente vuelve al stock | `200` con `{ venta, productos, restante }` | `400` ya anulada, `404` | Devoluciones → **Anular venta** (con confirmación) |
+| `POST` | `/api/ventas/:id/anular` | Anula la venta: todo lo pendiente vuelve al stock y se anota el reintegro con su día (`anulacion: { dia, monto }`) | `200` con `{ venta, productos, restante }` | `400` ya anulada, `404` | Devoluciones → **Anular venta** (con confirmación) |
 
 Ejemplo de `POST /api/ventas`:
 
@@ -394,6 +394,11 @@ _Completar con las devoluciones recibidas en cada etapa y qué se cambió._ Camb
 - Los cuadros de confirmación ahora aparecen centrados en la pantalla.
 - Los botones que decían "se habilitará en la próxima versión" se resolvieron: **Nueva deuda** y **Registrar pago** en la libreta de fiados y **Cerrar la caja** ahora funcionan; Facturación, Presupuestos y Empleados quedaron como pantallas de consulta.
 - Cada pantalla tiene su propia dirección, así que el botón **atrás** del celular vuelve a la pantalla anterior en lugar de salir de la aplicación.
+- **Cierre de caja: diferencias bien calculadas.** Lo que "debería haber" en el cajón es apertura + ventas en efectivo − devoluciones y anulaciones en efectivo + pagos de fiado en efectivo − gastos. Se corrigieron cuatro errores que hacían aparecer diferencias falsas:
+  - El turno tarde volvía a contar el efectivo del turno mañana. Ahora cada turno cuenta solo lo que entró después del cierre anterior del mismo día.
+  - Si se anulaba hoy una venta en efectivo de otro día, la plata salía del cajón pero el cierre no la descontaba. Ahora la anulación resta el día en que se hace, igual que una devolución.
+  - Los pagos de fiado en efectivo entraban al cajón y no se contaban. Ahora al registrar un pago se elige cómo paga, y el efectivo se suma.
+  - Los montos con centavos podían dar diferencias de fracciones de centavo: ahora se redondea.
 - Las **ventas pasaron al servidor**: antes quedaban en el navegador y en otra computadora el Resumen y el Cierre aparecían vacíos.
 - Nueva pantalla de **Recepción de mercadería**, que completa el circuito lista de proveedor → recepción → venta.
 - **Pruebas automáticas de la API** (`npm test`) y los datos de prueba ya no se suben a GitHub.

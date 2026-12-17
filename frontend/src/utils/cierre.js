@@ -2,9 +2,11 @@ import { hoyISO } from './formato.js'
 
 // Lógica del cierre de caja (funciones puras, fáciles de probar).
 // Reglas, iguales a las del sistema de escritorio:
-//  - Una venta anulada no se cuenta (ni sus devoluciones).
-//  - Una devolución resta el día en que se hace, en el mismo medio de pago de la venta.
-//  - El fiado no entra en la caja: se cobra después.
+//  - Una venta suma el día en que se hizo.
+//  - Una devolución o una anulación resta el día en que se hace, en el mismo medio de pago de la venta
+//    (si se anula hoy una venta en efectivo de ayer, la plata sale hoy del cajón).
+//  - El fiado no entra en la caja cuando se vende: entra cuando el cliente paga.
+//  - Si ya se cerró un turno hoy, el turno siguiente cuenta solo lo que pasó después.
 export const MEDIOS = ['Efectivo', 'Tarjeta débito', 'Tarjeta crédito', 'Transferencia', 'Fiado']
 
 // "Hoy" o "Todas". Las ventas viejas, sin día guardado, se tratan como de hoy.
@@ -12,11 +14,14 @@ const enPeriodo = (dia, periodo) => periodo === 'Todas' || (dia ?? hoyISO()) ===
 
 export function resumenPorMedio(ventas, periodo) {
   const filas = MEDIOS.map((medio) => ({ medio, vendido: 0, devuelto: 0 }))
-  ventas.filter((v) => v.estado !== 'anulada').forEach((v) => {
+  ventas.forEach((v) => {
+    // Anuladas antes de guardar el día de la anulación: no se cuentan en ningún lado
+    if (v.estado === 'anulada' && !v.anulacion) return
     const fila = filas.find((f) => f.medio === v.pago)
     if (!fila) return
     if (enPeriodo(v.dia, periodo)) fila.vendido += v.total
     ;(v.devoluciones || []).forEach((d) => { if (enPeriodo(d.dia, periodo)) fila.devuelto += d.monto })
+    if (v.anulacion && enPeriodo(v.anulacion.dia, periodo)) fila.devuelto += v.anulacion.monto
   })
   return filas.map((f) => ({ ...f, neto: f.vendido - f.devuelto }))
 }
@@ -27,6 +32,26 @@ export function totalesDeCaja(filas) {
   const devoluciones = cobrado.reduce((s, f) => s + f.devuelto, 0)
   const fiado = filas.find((f) => f.medio === 'Fiado').neto
   return { bruto, devoluciones, neta: bruto - devoluciones, fiado }
+}
+
+// Pagos de fiado cobrados en efectivo hoy (entran al cajón)
+export function cobrosFiadoEnEfectivo(movimientos) {
+  return movimientos.filter((m) => m.monto < 0 && m.medio === 'Efectivo' && m.dia === hoyISO()).reduce((s, m) => s - m.monto, 0)
+}
+
+// Lo del turno que se está cerrando: lo de hoy menos lo que ya rindieron los turnos cerrados hoy
+export function datosDelTurno(ventas, movimientos, cierres) {
+  const filas = resumenPorMedio(ventas, 'Hoy')
+  const efectivoVentas = filas.find((f) => f.medio === 'Efectivo').neto
+  const cobros = cobrosFiadoEnEfectivo(movimientos)
+  const anteriores = cierres.filter((c) => c.fecha === hoyISO())
+  const yaRendido = (campo) => anteriores.reduce((s, c) => s + (c[campo] ?? 0), 0)
+  return {
+    ventas: totalesDeCaja(filas).neta - yaRendido('ventas'),
+    efectivoVentas: efectivoVentas - yaRendido('efectivoVentas'),
+    cobrosFiado: cobros - yaRendido('cobrosFiado'),
+    turnosAnteriores: anteriores.map((c) => c.turno),
+  }
 }
 
 // Ventas netas del período (incluye fiado, menos devoluciones): es el número del Panel

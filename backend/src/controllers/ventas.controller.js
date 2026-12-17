@@ -108,7 +108,8 @@ export async function devolver(req, res) {
 }
 
 // POST /api/ventas/:id/anular  →  200 con { venta, productos, restante }
-// Todo lo que no se había devuelto vuelve al stock. Una venta anulada no cuenta en la caja.
+// Todo lo que no se había devuelto vuelve al stock. El reintegro queda anotado con el día en que se hizo,
+// para que la caja de ese día lo descuente (aunque la venta sea de otro día).
 export async function anular(req, res) {
   const resultado = await enFila(async () => {
     const [productos, ventas] = await Promise.all([productosJson.leer(), ventasJson.leer()]);
@@ -124,10 +125,12 @@ export async function anular(req, res) {
       if (p) { p.stock += n; cambiados.push(p); }
       item.devuelto = item.cant;
     }
+    const restante = conDescuento(pendiente, venta.descuento);
     venta.estado = 'anulada';
+    venta.anulacion = { dia: hoy(), monto: restante };
     await productosJson.guardar(productos);
     await ventasJson.guardar(ventas);
-    return { venta, productos: cambiados, restante: conDescuento(pendiente, venta.descuento) };
+    return { venta, productos: cambiados, restante };
   });
   res.json(resultado);
 }

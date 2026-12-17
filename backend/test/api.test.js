@@ -133,6 +133,8 @@ test('ventas: devolución parcial y anulación devuelven el stock', async () => 
   assert.equal(an.status, 200);
   assert.equal(an.datos.venta.estado, 'anulada');
   assert.equal(an.datos.restante, Math.round(6500 * 0.9));
+  assert.equal(an.datos.venta.anulacion.monto, an.datos.restante);
+  assert.match(an.datos.venta.anulacion.dia, /^\d{4}-\d{2}-\d{2}$/);
   assert.equal(await stockDe('HEM-001'), antes + 2);
 
   assert.equal((await pedir('POST', '/ventas/T-00001/anular')).status, 400);

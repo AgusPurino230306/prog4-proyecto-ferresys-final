@@ -188,7 +188,7 @@ export default function App() {
     nuevo: <Cargable api={apiProductos}>{(prods) => <NuevoProducto key="nuevo" productos={prods} alGuardar={guardarNuevo} />}</Cargable>,
     editar: <Cargable api={apiProductos}>{(prods) => <NuevoProducto key={editando} productos={prods} inicial={prods.find((p) => p.codigo === editando)}
       alGuardar={guardarEdicion} alVolver={() => ir('inventario')} />}</Cargable>,
-    cierre: <Cargable api={apiCierres}>{() => <Cierre cierres={cierres} ventas={ventas} empleados={nombresEmpleados}
+    cierre: <Cargable api={apiCierres}>{() => <Cierre cierres={cierres} ventas={ventas} movimientos={movimientos} empleados={nombresEmpleados}
       alCerrar={(c) => setCierresPropios((lista) => [...lista, c])} avisar={avisar} />}</Cargable>,
     empleados: <Cargable api={apiEmpleados}>{(d) => <Empleados empleados={d} />}</Cargable>,
   }

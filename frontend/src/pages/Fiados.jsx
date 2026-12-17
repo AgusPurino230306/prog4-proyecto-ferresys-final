@@ -6,7 +6,9 @@ import Etiqueta from '../components/Etiqueta.jsx'
 import CampoFormulario from '../components/CampoFormulario.jsx'
 import { pesos, hoyISO } from '../utils/formato.js'
 
-const VACIO = { cliente: '', tel: '', monto: '', nota: '' }
+const VACIO = { cliente: '', tel: '', monto: '', nota: '', medio: 'Efectivo' }
+// Cómo puede pagar un cliente su deuda (lo que se paga en efectivo entra al cajón y lo cuenta el cierre de caja)
+const MEDIOS_PAGO = ['Efectivo', 'Tarjeta débito', 'Tarjeta crédito', 'Transferencia']
 
 // Devuelve { campo: mensaje } con los problemas del formulario (vacío si está todo bien)
 function validar(v, tipo, deudaActual) {
@@ -16,6 +18,7 @@ function validar(v, tipo, deudaActual) {
   if (v.tel.trim() && !/^[\d\s()+-]{6,20}$/.test(v.tel.trim())) e.tel = 'El teléfono lleva solo números, espacios o guiones.'
   if (v.monto === '' || !(monto > 0)) e.monto = 'Ingresá un monto mayor a 0.'
   else if (tipo === 'pago' && monto > deudaActual) e.monto = 'El pago no puede superar la deuda (' + pesos(deudaActual) + ').'
+  if (tipo === 'pago' && !MEDIOS_PAGO.includes(v.medio)) e.medio = 'Elegí cómo paga.'
   return e
 }
 
@@ -46,9 +49,11 @@ export default function Fiados({ fiados, alMovimiento, avisar }) {
     if (primero) { setFoco({ campo: primero }); return }
     const monto = Number(valores.monto)
     const cliente = existente?.cliente ?? valores.cliente.trim()
-    alMovimiento({ cliente, monto: form.tipo === 'pago' ? -monto : monto, dia: hoyISO(), tel: valores.tel.trim(), nota: valores.nota.trim() })
+    alMovimiento(form.tipo === 'pago'
+      ? { cliente, monto: -monto, dia: hoyISO(), medio: valores.medio }
+      : { cliente, monto, dia: hoyISO(), tel: valores.tel.trim(), nota: valores.nota.trim() })
     avisar(form.tipo === 'pago'
-      ? `Pago de ${pesos(monto)} registrado. ${cliente} debe ${pesos((existente?.deuda ?? 0) - monto)}.`
+      ? `Pago de ${pesos(monto)} (${valores.medio.toLowerCase()}) registrado. ${cliente} debe ${pesos((existente?.deuda ?? 0) - monto)}.`
       : `Se anotaron ${pesos(monto)} en la cuenta de ${cliente}.`)
     cerrar()
   }
@@ -72,6 +77,7 @@ export default function Fiados({ fiados, alMovimiento, avisar }) {
               </>}
               <CampoFormulario id="monto" etiqueta={form.tipo === 'pago' ? 'Monto que paga ($)' : 'Monto de la deuda ($)'} tipo="number" min="0" step="0.01"
                 valor={valores.monto} error={errores.monto} alCambiar={cambiar} foco={foco} />
+              {form.tipo === 'pago' && <CampoFormulario id="medio" etiqueta="Cómo paga" tipo="select" opciones={MEDIOS_PAGO} valor={valores.medio} error={errores.medio} alCambiar={cambiar} foco={foco} />}
               {form.tipo === 'deuda' && <CampoFormulario id="nota" etiqueta="Nota (opcional)" valor={valores.nota} alCambiar={cambiar} placeholder="Ej.: paga los viernes" maxLength={80} />}
             </div>
             {form.tipo === 'deuda' && existente && <p className="sub">Ya tiene una cuenta: se suma a lo que debe ({pesos(existente.deuda)}).</p>}
