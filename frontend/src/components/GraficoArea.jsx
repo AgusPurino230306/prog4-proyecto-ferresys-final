@@ -4,18 +4,20 @@ import { useState } from 'react'
 // puntos = [{ etiqueta, valor }] en orden cronológico.
 export default function GraficoArea({ puntos, formato, titulo }) {
   const [activo, setActivo] = useState(null)
-  if (puntos.length < 2) return <p className="sub">Se necesitan al menos dos días de cierres para mostrar la evolución.</p>
+  if (puntos.length < 2) return <p className="sub">Se necesitan al menos dos días para mostrar la evolución.</p>
 
   const W = 600, H = 380, ML = 62, MR = 16, MT = 16, MB = 32
-  const maximo = Math.max(...puntos.map((p) => p.valor))
-  const paso = maximo <= 250000 ? 50000 : 100000
+  // Escala "redonda" (1, 2 o 5 por potencia de 10) para que haya unas 5 líneas guía, sea cual sea el monto
+  const maximo = Math.max(1, ...puntos.map((p) => p.valor))
+  const base = 10 ** Math.floor(Math.log10(maximo / 5))
+  const paso = [1, 2, 5, 10].map((m) => m * base).find((p) => maximo / p <= 5)
   const tope = Math.ceil(maximo / paso) * paso
   const x = (i) => ML + (i * (W - ML - MR)) / (puntos.length - 1)
-  const y = (v) => MT + (1 - v / tope) * (H - MT - MB)
+  const y = (v) => MT + (1 - Math.max(0, v) / tope) * (H - MT - MB)   // un día con más devoluciones que ventas se dibuja en 0
   const linea = puntos.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.valor).toFixed(1)}`).join(' ')
   const area = `${linea} L${x(puntos.length - 1)},${H - MB} L${x(0)},${H - MB} Z`
   const marcas = Array.from({ length: tope / paso + 1 }, (_, k) => k * paso)
-  const corto = (n) => (n === 0 ? '0' : n >= 1000 ? '$ ' + n / 1000 + ' mil' : '$ ' + n)
+  const corto = (n) => (n === 0 ? '0' : n >= 1e6 ? '$ ' + (n / 1e6).toLocaleString('es-AR') + ' M' : n >= 1000 ? '$ ' + (n / 1000).toLocaleString('es-AR') + ' mil' : '$ ' + n)
 
   function mover(e) {
     const r = e.currentTarget.getBoundingClientRect()

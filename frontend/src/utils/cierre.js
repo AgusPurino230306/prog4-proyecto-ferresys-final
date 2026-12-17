@@ -9,8 +9,8 @@ import { hoyISO } from './formato.js'
 //  - Si ya se cerró un turno hoy, el turno siguiente cuenta solo lo que pasó después.
 export const MEDIOS = ['Efectivo', 'Tarjeta débito', 'Tarjeta crédito', 'Transferencia', 'Fiado']
 
-// "Hoy" o "Todas". Las ventas viejas, sin día guardado, se tratan como de hoy.
-const enPeriodo = (dia, periodo) => periodo === 'Todas' || (dia ?? hoyISO()) === hoyISO()
+// periodo: "Hoy", "Todas" o un día puntual ("2026-12-17"). Las ventas viejas, sin día guardado, se tratan como de hoy.
+const enPeriodo = (dia, periodo) => periodo === 'Todas' || (dia ?? hoyISO()) === (periodo === 'Hoy' ? hoyISO() : periodo)
 
 export function resumenPorMedio(ventas, periodo) {
   const filas = MEDIOS.map((medio) => ({ medio, vendido: 0, devuelto: 0 }))
@@ -52,6 +52,21 @@ export function datosDelTurno(ventas, movimientos, cierres) {
     cobrosFiado: cobros - yaRendido('cobrosFiado'),
     turnosAnteriores: anteriores.map((c) => c.turno),
   }
+}
+
+// Los últimos `dias` días (hoy incluido) en formato "2026-12-17", del más viejo al más nuevo
+export function ultimosDias(dias = 7) {
+  return Array.from({ length: dias }, (_, i) => {
+    const d = new Date()
+    d.setDate(d.getDate() - (dias - 1 - i))
+    return d.toLocaleDateString('sv-SE')
+  })
+}
+
+// Ventas netas de cada uno de los últimos días, con las mismas reglas que "Ventas de hoy":
+// la venta suma el día en que se hizo y la devolución o anulación resta el día en que se hace.
+export function ventasPorDia(ventas, dias = 7) {
+  return ultimosDias(dias).map((dia) => ({ dia, ...ventasNetas(ventas, dia) }))
 }
 
 // Ventas netas del período (incluye fiado, menos devoluciones): es el número del Panel

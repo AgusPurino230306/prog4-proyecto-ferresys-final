@@ -148,7 +148,8 @@ Si la cambiás, detené y volvé a ejecutar `npm run dev` en el frontend para qu
 | **Cierre de caja** | Cierre en vivo por medio de pago; **Cerrar la caja** por turno: se cuenta el efectivo y se calcula la diferencia | `GET /api/ventas` (los cierres se guardan en el navegador) |
 | Devoluciones | Devolver artículos o anular una venta (con confirmación) | `GET /api/ventas`, `POST /api/ventas/:id/devolucion`, `POST /api/ventas/:id/anular` |
 | **Recepción de mercadería** | Sumar al stock lo que llegó; avisa qué artículos están bajo el mínimo | `PATCH /api/productos/stock` |
-| Resumen, Facturación, Presupuestos, Empleados | Consulta (datos de ejemplo) | — |
+| Resumen y gráficos | Ventas de hoy, **ventas de los últimos 7 días** (neto de devoluciones), inventario por categoría y nivel de stock | `GET /api/ventas`, `GET /api/productos` |
+| Facturación, Presupuestos, Empleados | Consulta (datos de ejemplo) | — |
 
 ## Capturas
 
@@ -443,6 +444,7 @@ _Completar con las devoluciones recibidas en cada etapa y qué se cambió._
   - Si se anulaba hoy una venta en efectivo de otro día, la plata salía del cajón pero el cierre no la descontaba. Ahora la anulación resta el día en que se hace, igual que una devolución.
   - Los pagos de fiado en efectivo entraban al cajón y no se contaban. Ahora al registrar un pago se elige cómo paga, y el efectivo se suma.
   - Los montos con centavos podían dar diferencias de fracciones de centavo: ahora se redondea.
+- El gráfico **"Ventas por día"** del Resumen ahora usa las ventas reales de la API (últimos 7 días). Antes tomaba los cierres de caja de ejemplo y no cambiaba aunque se vendiera.
 - Las **ventas pasaron al servidor**: antes quedaban en el navegador y en otra computadora el Resumen y el Cierre aparecían vacíos.
 - Nueva pantalla de **Recepción de mercadería**, que completa el circuito lista de proveedor → recepción → venta.
 - **Pruebas automáticas de la API** (`npm test`) y los datos de prueba ya no se suben a GitHub.

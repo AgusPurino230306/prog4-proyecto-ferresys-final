@@ -172,7 +172,7 @@ export default function App() {
   const vistas = {
     inicio: <Cargable api={apiProductos}>{(prods) => <Inicio productos={prods} ventas={ventas} fiados={fiados} alIr={ir}
       alVender={(codigo) => { setAgregarInicial(codigo); ir('pos') }} />}</Cargable>,
-    panel: <Panel productos={productos} facturas={apiFacturas.datos} cierres={cierres} fiados={fiados} ventas={ventas} cargando={cargandoPanel} error={errorPanel} />,
+    panel: <Panel productos={productos} facturas={apiFacturas.datos} fiados={fiados} ventas={ventas} cargando={cargandoPanel} error={errorPanel} />,
     pos: <Cargable api={apiProductos}>{(prods) => <PuntoDeVenta productos={prods} ventas={ventas} alVender={vender} avisar={avisar}
       agregarInicial={agregarInicial} alUsarInicial={() => setAgregarInicial(null)} />}</Cargable>,
     devoluciones: <Cargable api={apiVentas}>{(v) => <Devoluciones ventas={v} alDevolver={devolver} alAnular={anular} avisar={avisar} />}</Cargable>,
