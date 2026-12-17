@@ -9,15 +9,26 @@ Proyecto Final de Programación IV, desarrollado por etapas: diseño UX/UI → H
 | **Modalidad** | Individual (4 pantallas principales y 1 entidad con alta, listado, edición y baja) |
 | **Repositorio** | https://github.com/AgusPurino230306/prog4-proyecto-ferresys-final |
 | **Prototipo de Figma** | https://www.figma.com/make/pZT1V9jL7ZSubWLf1kw29h/Prototipo-de-sitio-web |
-| **Presentación de la etapa 1** | _pegar acá el enlace a la presentación_ |
+| **Presentación de la etapa 1** | [docs/presentacion-etapa1.pdf](docs/presentacion-etapa1.pdf) (Diseño Centrado en el Usuario) |
 
 ## Descripción
 
 ### El problema
-En una ferretería de barrio el mostrador suele estar lleno, hay miles de artículos chicos y el stock se controla "a ojo". Quien atiende pierde tiempo buscando precios, vende artículos que ya no hay y se da cuenta tarde de que algo se terminó.
+Muchas ferreterías de barrio todavía se administran con papel o con planillas de Excel. Hay miles de artículos chicos, los proveedores cambian los precios seguido y el stock se controla "a ojo". Se pierden horas remarcando precios a mano, se venden artículos que ya no hay, se nota tarde que algo se terminó y, al final del día, a veces falta plata en la caja sin saber por qué.
 
 ### Para quién es
-Para la encargada o el cajero de una ferretería chica: personas que necesitan resolver rápido, muchas veces desde el celular, sin aprender un sistema complicado.
+Para el **dueño de una ferretería chica**. En la investigación de la etapa 1 lo representamos con un user persona: **Adrián, 59 años, dueño de la ferretería "Don Blas"**. Conoce la mayoría de los productos de memoria, pero la tecnología no es su fuerte.
+- **Quiere:** tener los precios al día, saber qué artículos clave le faltan y controlar lo que pasa en el mostrador cuando atienden sus empleados.
+- **Le frustra:** pasar horas remarcando precios a mano y que le falte plata en la caja sin saber por qué.
+
+Por eso la aplicación tiene que ser simple y directa: botones grandes, pocas pantallas para lo diario y mensajes claros. También sirve para los empleados que atienden el mostrador, muchas veces desde el celular.
+
+| Lo que le frustra a Adrián | Cómo lo resuelve FerreSys |
+|---|---|
+| Remarcar precios a mano cada vez que cambia el mercado | **Listas de proveedores en CSV** (actualiza cientos de precios de una vez, con vista previa y deshacer) y **Aumento de precios** por categoría |
+| No saber qué productos le faltan | **Alertas de stock** con cuánto reponer y **Recepción de mercadería** con los faltantes sugeridos |
+| Que falte plata en la caja y no saber por qué | **Cierre de caja** por turno: calcula cuánto debería haber (ventas en efectivo, devoluciones, anulaciones y pagos de fiado) y muestra la diferencia |
+| Controlar lo que pasa cuando atienden los empleados | Cada venta queda registrada en el servidor con su número, y cada cierre dice quién lo hizo |
 
 ### Qué hace
 - **Inicio de mostrador:** un buscador grande (código o nombre + Enter lleva el artículo al carrito), botones grandes con las acciones del día, "cómo viene el día" y los **cajones de stock** por categoría.
@@ -65,7 +76,7 @@ El proyecto creció por etapas, cada una en su propio repositorio. Cada etapa pa
 
 | Etapa | Qué se agregó | Repositorio | Publicado |
 |---|---|---|---|
-| 1 · UX/UI | Investigación, diseño centrado en el usuario y prototipo | — | [Prototipo de Figma](https://www.figma.com/make/pZT1V9jL7ZSubWLf1kw29h/Prototipo-de-sitio-web) |
+| 1 · UX/UI | Investigación, diseño centrado en el usuario y prototipo | [Presentación (PDF)](docs/presentacion-etapa1.pdf) | [Prototipo de Figma](https://www.figma.com/make/pZT1V9jL7ZSubWLf1kw29h/Prototipo-de-sitio-web) |
 | 2 a 4 · HTML, CSS y JavaScript | Pantallas maquetadas con HTML semántico, estilos responsive e interactividad con JavaScript puro, sin frameworks | [ferresys](https://github.com/AgusPurino230306/ferresys) | [ferresysf.netlify.app](https://ferresysf.netlify.app/) |
 | 5 · React | Migración a componentes funcionales con props, estado y hooks propios (Vite); datos en archivos JSON | [ferresys-react](https://github.com/AgusPurino230306/ferresys-react) | [ferresysreact.netlify.app](https://ferresysreact.netlify.app/) |
 | 6 · Node.js | API REST propia con Express (rutas, controladores, middlewares, persistencia en JSON) consumida desde React | [ferresys-fullstack](https://github.com/AgusPurino230306/ferresys-fullstack) | — (se ejecuta en la computadora) |
@@ -410,7 +421,16 @@ En `index.js`, en este orden:
 Como indica la consigna, no hay **inicio de sesión** ni **base de datos**: los productos, los proveedores y el historial de listas se guardan en archivos JSON dentro de `backend/src/data/` y la aplicación se ejecuta en la computadora. Las ventas también se guardan en el servidor (`ventas.json`). Los movimientos de fiados y los cierres de caja se guardan en el navegador (`localStorage`). Facturación, Presupuestos y Empleados son pantallas de consulta con datos de ejemplo.
 
 ## Correcciones aplicadas
-_Completar con las devoluciones recibidas en cada etapa y qué se cambió._ Cambios de la entrega final:
+_Completar con las devoluciones recibidas en cada etapa y qué se cambió._
+
+**Del test de usabilidad de la etapa 1.** A un usuario de prueba se le pidió *"buscar la categoría Herramientas y aplicarles un 15 % de aumento"* en el prototipo. Encontró dos problemas, y los dos están resueltos:
+
+| Problema que encontró | Corrección que se planteó | Cómo quedó en la aplicación |
+|---|---|---|
+| No encontraba cómo seleccionar varios productos a la vez | Un "Seleccionar todo" y filtros por categoría más visibles | En **Aumento de precios**, el selector "Aplicar a" elige una categoría entera (o todas) de una vez, sin tildar producto por producto |
+| Dudaba si el aumento se guardaba solo o había que confirmarlo | Una ventana de confirmación con "precio anterior vs. precio nuevo" | Vista previa con *precio actual, precio nuevo y diferencia*, una **ventana de confirmación** ("pasa de $X a $Y") y el botón **"Volver al precio anterior"** por si hubo un error |
+
+**Cambios de la entrega final:**
 - Rediseño completo de la identidad visual ("Mostrador primero") para diferenciar la aplicación de un sistema de inventario genérico.
 - Nueva pantalla de inicio que explica qué es la aplicación y lleva a la acción principal.
 - El menú lateral se reemplazó por una barra superior y un menú a pantalla completa, más cómodos en el celular.
