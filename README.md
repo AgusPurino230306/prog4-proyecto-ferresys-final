@@ -60,6 +60,19 @@ El prototipo de Figma quedó como registro de la etapa 1. Las capturas de esta e
 ## Integrantes
 - **Agustin Purino** — todo el proyecto: investigación y prototipo (etapa 1), maquetado HTML (2), estilos y diseño responsive (3), interactividad con JavaScript (4), aplicación en React (5), API con Node.js y Express (6) y el rediseño "Mostrador primero" de la entrega final.
 
+## Historia del proyecto
+El proyecto creció por etapas, cada una en su propio repositorio. Cada etapa partió de la anterior:
+
+| Etapa | Qué se agregó | Repositorio | Publicado |
+|---|---|---|---|
+| 1 · UX/UI | Investigación, diseño centrado en el usuario y prototipo | — | [Prototipo de Figma](https://www.figma.com/make/pZT1V9jL7ZSubWLf1kw29h/Prototipo-de-sitio-web) |
+| 2 a 4 · HTML, CSS y JavaScript | Pantallas maquetadas con HTML semántico, estilos responsive e interactividad con JavaScript puro, sin frameworks | [ferresys](https://github.com/AgusPurino230306/ferresys) | [ferresysf.netlify.app](https://ferresysf.netlify.app/) |
+| 5 · React | Migración a componentes funcionales con props, estado y hooks propios (Vite); datos en archivos JSON | [ferresys-react](https://github.com/AgusPurino230306/ferresys-react) | [ferresysreact.netlify.app](https://ferresysreact.netlify.app/) |
+| 6 · Node.js | API REST propia con Express (rutas, controladores, middlewares, persistencia en JSON) consumida desde React | [ferresys-fullstack](https://github.com/AgusPurino230306/ferresys-fullstack) | — (se ejecuta en la computadora) |
+| Final | Rediseño "Mostrador primero", listas de proveedores en CSV, ventas en la API, Recepción de mercadería, fiados y cierre de caja funcionales, pruebas automáticas y las correcciones de todas las etapas | Este repositorio | — (se ejecuta en la computadora) |
+
+Los repositorios anteriores quedaron como se entregaron, sin cambios: cada uno muestra cómo estaba el proyecto en esa etapa.
+
 ## Cómo ejecutarlo
 
 ```bash
