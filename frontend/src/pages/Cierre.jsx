@@ -41,7 +41,7 @@ export default function Cierre({ cierres, ventas, movimientos = [], empleados = 
   const t = totalesDeCaja(filas)
   const enVivo = [
     ['Total vendido (bruto)', pesos(t.bruto), 'teal'],
-    ['Devoluciones', '-' + pesos(t.devoluciones), 'red'],
+    ['Devoluciones', conSigno(-t.devoluciones), 'red'],
     ['Caja neta a rendir', pesos(t.neta), ''],
     ['Fiado (a cuenta)', pesos(t.fiado), 'purple'],
     ['Cobros de fiado en efectivo (hoy)', pesos(cobrosFiadoEnEfectivo(movimientos)), 'teal'],
