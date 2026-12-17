@@ -139,6 +139,15 @@ Escritorio y móvil de cada pantalla (carpeta [`capturas/`](capturas/)):
 | Alertas de stock | ![Alertas en escritorio](capturas/alertas-escritorio.png) | ![Alertas en móvil](capturas/alertas-movil.png) |
 | Listas de proveedores | ![Listas en escritorio](capturas/listas-escritorio.png) | ![Listas en móvil](capturas/listas-movil.png) |
 | Menú | ![Menú en escritorio](capturas/menu-escritorio.png) | ![Menú en móvil](capturas/menu-movil.png) |
+| Recepción de mercadería | ![Recepción en escritorio](capturas/recepcion-escritorio.png) | ![Recepción en móvil](capturas/recepcion-movil.png) |
+| Libreta de fiados | ![Fiados en escritorio](capturas/fiados-escritorio.png) | ![Fiados en móvil](capturas/fiados-movil.png) |
+| Cierre de caja | ![Cierre de caja en escritorio](capturas/cierre-escritorio.png) | ![Cierre de caja en móvil](capturas/cierre-movil.png) |
+| Devoluciones | ![Devoluciones en escritorio](capturas/devoluciones-escritorio.png) | ![Devoluciones en móvil](capturas/devoluciones-movil.png) |
+| Aumento de precios | ![Aumento de precios en escritorio](capturas/aumento-escritorio.png) | ![Aumento de precios en móvil](capturas/aumento-movil.png) |
+| Resumen (panel) | ![Resumen en escritorio](capturas/resumen-escritorio.png) | ![Resumen en móvil](capturas/resumen-movil.png) |
+| Facturación | ![Facturación en escritorio](capturas/facturacion-escritorio.png) | ![Facturación en móvil](capturas/facturacion-movil.png) |
+| Presupuestos | ![Presupuestos en escritorio](capturas/presupuestos-escritorio.png) | ![Presupuestos en móvil](capturas/presupuestos-movil.png) |
+| Empleados | ![Empleados en escritorio](capturas/empleados-escritorio.png) | ![Empleados en móvil](capturas/empleados-movil.png) |
 
 Pruebas de la API (Thunder Client), incluidos los errores:
 
@@ -150,6 +159,8 @@ Pruebas de la API (Thunder Client), incluidos los errores:
 | `PUT` (200) | ![PUT 200](capturas/api-put-200.png) |
 | `DELETE` (204) | ![DELETE 204](capturas/api-delete-204.png) |
 | Producto inexistente (404) | ![GET 404](capturas/api-404.png) |
+| `POST /api/ventas` (201) | ![Venta 201](capturas/api-venta-201.png) |
+| `POST /api/ventas` sin stock suficiente (400) | ![Venta 400](capturas/api-venta-400.png) |
 
 ---
 
