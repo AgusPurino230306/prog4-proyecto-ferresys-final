@@ -4,6 +4,8 @@ import TablaDatos from '../components/TablaDatos.jsx'
 import Etiqueta from '../components/Etiqueta.jsx'
 import { pesos } from '../utils/formato.js'
 
+const plural = (n, palabra) => n + ' ' + palabra + (n === 1 ? '' : 's')
+
 const TURNO = { Mañana: 'ok', Tarde: 'warn', Noche: 'pur' }
 
 export default function Empleados({ empleados }) {
@@ -22,7 +24,7 @@ export default function Empleados({ empleados }) {
   ]
   return (
     <>
-      <EncabezadoPagina titulo="Empleados" subtitulo={activos.length + ' activos · ' + (empleados.length - activos.length) + ' inactivos · solo consulta'} />
+      <EncabezadoPagina titulo="Empleados" subtitulo={`${plural(activos.length, 'activo')} · ${plural(empleados.length - activos.length, 'inactivo')} · solo consulta`} />
       <section aria-label="Listado de empleados"><TablaDatos columnas={columnas} filas={empleados} clave={(e) => e.nombre} /></section>
       <section className="card" aria-labelledby="t-nom">
         <h2 id="t-nom">Resumen de nómina</h2>

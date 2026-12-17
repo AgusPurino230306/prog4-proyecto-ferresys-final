@@ -130,3 +130,4 @@ dialog{margin:auto}
 input.cant-recepcion{width:7rem}
 .celda-articulo{min-width:0;white-space:normal;overflow-wrap:anywhere}
 @media (max-width:640px){.celda-articulo{text-align:right}}
+.form-lista > .grid-5{margin:.25rem 0 1rem}

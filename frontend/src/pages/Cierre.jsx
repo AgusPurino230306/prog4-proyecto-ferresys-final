@@ -108,7 +108,7 @@ export default function Cierre({ cierres, ventas, movimientos = [], empleados = 
           <p className="sub">Contá los billetes del cajón. El sistema calcula cuánto tendría que haber:
             apertura {pesos(APERTURA)} + ventas en efectivo, menos devoluciones y anulaciones ({conSigno(nuevo.efectivoVentas)}) + pagos de fiado en efectivo ({pesos(nuevo.cobrosFiado)}) − gastos.</p>
           {turno.turnosAnteriores.length > 0 && <p className="sub">Hoy ya se cerró el turno {turno.turnosAnteriores.join(' y ').toLowerCase()}: se cuenta solo lo que entró después.</p>}
-          <form onSubmit={cerrarCaja} noValidate>
+          <form className="form-lista" onSubmit={cerrarCaja} noValidate>
             <div className="grilla-campos">
               {empleados.length
                 ? <CampoFormulario id="empleado" etiqueta="Quién cierra" tipo="select" opciones={empleados} valor={valores.empleado} error={errores.empleado} alCambiar={cambiar} foco={foco} />

@@ -81,7 +81,7 @@ export default function AumentoPrecios({ productos, hayPrevio, alAplicar, alDesh
       <section aria-labelledby="t-prev">
         <h2 id="t-prev">Vista previa</h2>
         {valido
-          ? <><p className="sub">Se actualizarán {afectados.length} artículos.</p><TablaDatos columnas={columnas} filas={afectados} clave={(p) => p.codigo} /></>
+          ? <><p className="sub">Se {afectados.length === 1 ? 'actualizará 1 artículo' : `actualizarán ${afectados.length} artículos`}.</p><TablaDatos columnas={columnas} filas={afectados} clave={(p) => p.codigo} /></>
           : <p className="sub">Escribí un porcentaje entre 0,1 y 100 para ver cómo quedan los precios.</p>}
       </section>
       {confirmando && (

@@ -122,7 +122,7 @@ export default function Recepcion({ productos, alIngresar, avisar }) {
                             <p className="error" id={'err-cant-' + p.codigo} role="alert">{enviado && !valida ? 'Poné un número entero de 1 o más.' : ''}</p>
                           </td>
                           <td data-label="Queda en" className="num">{valida ? <Etiqueta tipo={p.stock + Number(lineas[p.codigo]) >= p.minimo ? 'ok' : 'warn'}>{p.stock + Number(lineas[p.codigo])}</Etiqueta> : '—'}</td>
-                          <td data-label="Quitar"><button className="btn btn-chico btn-peligro" type="button" onClick={() => quitar(p.codigo)} aria-label={'Quitar ' + p.nombre}>Quitar</button></td>
+                          <td data-label=""><button className="btn btn-chico btn-peligro" type="button" onClick={() => quitar(p.codigo)} aria-label={'Quitar ' + p.nombre}>Quitar</button></td>
                         </tr>
                       )
                     })}
